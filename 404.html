@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nos mudamos · MVG Learning</title><meta name="robots" content="noindex">
+<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#0f172a;color:#e2e8f0;text-align:center}a{color:#38bdf8}</style>
+</head><body><main><h1>Nos mudamos 🚀</h1><p>Te llevamos a la nueva dirección con tu progreso…</p><p id="l"></p></main>
+<script>
+(function(){
+  var p=location.pathname, rest, base;
+  var m=p.match(/^\/(Mauro-Chess-Academy|Mariekids)(\/.*)?$/i);
+  if(m && /^mauro/i.test(m[1])){base='https://ajedrezia.mvglearning.com';}
+  else {base='https://mvglearning.com';}
+  rest=(m&&m[2])||'/';
+  rest+=location.search;
+  var data={};
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);data[k]=localStorage.getItem(k);}}catch(e){}
+  var url=base+'/migrar.html?to='+encodeURIComponent(rest);
+  try{var s=JSON.stringify(data); if(s.length>2&&s.length<1500000) url+='#d='+encodeURIComponent(s);}catch(e){}
+  document.getElementById('l').innerHTML='<a href="'+base+rest+'">Ir ahora</a>';
+  location.replace(url);
+})();
+</script></body></html>
