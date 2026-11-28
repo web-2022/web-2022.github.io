@@ -65,6 +65,22 @@
   .plan .pn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
   .plan .ps{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
   .plan li{margin:6px 0;font-size:15px}
+  .subs{margin:10px 0 2px}
+  .sub{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer;min-height:44px}
+  .sub:hover,.sub:focus-visible{border-color:var(--brand)}
+  .sub .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:#fff}
+  .sub.done .ck{background:var(--green);border-color:var(--green)}
+  .sub .st{flex:1}
+  .sub .st small{display:block;color:var(--muted);font-size:13px}
+  .sub .ar{color:var(--muted)}
+  .rec{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+  .link{background:none;border:0;color:var(--brand);font-size:15px;font-weight:700;padding:10px 0;cursor:pointer}
+  .lesson h2{font-size:24px;line-height:1.2;margin:4px 0 6px}
+  .lesson h3{font-size:16px;margin:20px 0 6px;color:var(--brand)}
+  .lesson .lead{font-size:17px;color:var(--muted);margin:0 0 6px}
+  .lesson ol,.lesson ul{padding-left:22px}
+  .lesson li{margin:6px 0}
+  .lesson .help{border-left:5px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,transparent);padding:10px 14px;border-radius:10px;margin-top:16px}
   .hidden{display:none}
 </style>
 </head>
@@ -103,6 +119,8 @@
       <input id="who" type="text" placeholder="Ej.: Ana, Carlos..." maxlength="30">
       <div style="height:14px"></div>
       <button class="btn" id="start">Empezar el cuestionario</button>
+      <div style="height:10px"></div>
+      <button class="btn sec" id="openBiblio">Ver la ruta de trabajo (20 subtemas)</button>
     </div>
     <div class="card hidden" id="histCard">
       <h2>Tus resultados anteriores</h2>
@@ -145,13 +163,36 @@
       <h2 id="rTipsTitle">Qué trabajar primero</h2>
       <div id="rTips"></div>
     </div>
+    <button class="btn sec" id="rBiblio" style="margin-bottom:12px">Ver toda la ruta de trabajo</button>
     <div class="row">
       <button class="btn sec" id="share">Compartir</button>
       <button class="btn" id="again">Volver al inicio</button>
     </div>
   </section>
+  <!-- RUTA DE TRABAJO -->
+  <section id="biblio" class="hidden">
+    <div class="card">
+      <h2>Ruta de trabajo</h2>
+      <p>20 subtemas de consejería pre-relación, organizados en las 5 áreas del test. Cada uno explica por qué importa, qué señales observar, un ejercicio práctico y preguntas para conversar en pareja.</p>
+      <div class="progress"><div id="bProg"></div></div>
+      <div class="small" id="bCount"></div>
+    </div>
+    <div id="bList"></div>
+    <button class="btn sec" id="bBack">Volver</button>
+  </section>
+
+  <!-- LECCIÓN -->
+  <section id="leccion" class="hidden">
+    <button class="link" id="lBack">← Volver</button>
+    <article class="card lesson" id="lBody"></article>
+    <div class="row">
+      <button class="btn sec" id="lDone"></button>
+      <button class="btn" id="lNext">Siguiente subtema</button>
+    </div>
+  </section>
 </main>
 
+<script src="lecciones.js"></script>
 <script>
 // Opciones estándar (de acuerdo / en desacuerdo)
 const AGREE = ["Totalmente en desacuerdo","En desacuerdo","Ni de acuerdo ni en desacuerdo","De acuerdo","Totalmente de acuerdo"];
@@ -198,7 +239,8 @@ let answers = new Array(QS.length).fill(null);
 let idx = 0, who = "";
 const $ = id => document.getElementById(id);
 
-function show(id){ ["home","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s!==id)); window.scrollTo(0,0); }
+let view = "home", lessonReturn = "biblio", biblioReturn = "home";
+function show(id){ view = id; ["home","quiz","result","biblio","leccion"].forEach(s => $(s).classList.toggle("hidden", s!==id)); window.scrollTo(0,0); }
 
 function render(){
   const q = QS[idx], area = AREAS.find(a=>a.id===q.a);
@@ -269,21 +311,22 @@ function finish(){
     return `<div><div class="lbl"><span>${a.name}</span><b>${s.toFixed(1)} / 4</b></div>
       <div class="progress"><div style="width:${pc}%;background:${c}"></div></div></div>`;
   }).join("");
+  const COUNSEL = `<p class="small">Si el resultado te deja dudas, conversar con un consejero o psicólogo antes de comprometerte es una inversión, no un fracaso.</p>`;
+  let rec;
   if(score < 10){
-    let low = sorted.filter(a=>a.s<3);
-    if(low.length < 2) low = sorted.slice(0,2);
+    rec = sorted.filter(a=>a.s<3);
+    if(rec.length < 2) rec = sorted.slice(0,2);
     $("rTipsTitle").textContent = "Tu plan de trabajo";
-    $("rTips").innerHTML = `<p>Con una nota menor a 10, te recomendamos trabajar estos temas antes de iniciar la relación, empezando por el primero:</p>`
-      + low.map((a,i)=>`<div class="plan"><div class="ph"><span class="pn">${i+1}</span><b>${a.name}</b><span class="ps">${a.s.toFixed(1)} / 4</span></div>
-        <p class="small">${a.tip}</p><ul>${a.plan.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")
-      + `<p>Cuando hayas avanzado en estos puntos, vuelve a hacer el test. Lo ideal es superar 15.</p>`
-      + `<p class="small">`;
+    $("rTips").innerHTML = `<p>Con una nota menor a 10, te recomendamos trabajar estos temas antes de iniciar la relación, empezando por el primero. Toca cada subtema para ver su contenido y ejercicios:</p>`
+      + rec.map((a,i)=>planCard(a,i)).join("")
+      + `<p>Cuando hayas trabajado estos subtemas, vuelve a hacer el test. Lo ideal es superar 15.</p>` + COUNSEL;
   } else {
-    const weak = sorted.filter(a=>a.s<3).slice(0,2);
-    $("rTipsTitle").textContent = "Qué trabajar primero";
-    $("rTips").innerHTML = (weak.length ? weak : [sorted[0]]).map(a=>`<div class="tip"><b>${a.name}:</b> ${a.tip}</div>`).join("")
-    + `<p class="small">Si el resultado te deja dudas, conversar con un consejero o psicólogo antes de comprometerte es una inversión, no un fracaso.</p>`;
+    rec = sorted.filter(a=>a.s<3).slice(0,2);
+    if(!rec.length) rec = [sorted[0]];
+    $("rTipsTitle").textContent = score > 15 ? "Para seguir fortaleciendo" : "Qué trabajar primero";
+    $("rTips").innerHTML = `<p>Toca cada subtema para ver su contenido y ejercicios:</p>` + rec.map((a,i)=>planCard(a,i)).join("") + COUNSEL;
   }
+  try{ localStorage.setItem("kfv_rec", JSON.stringify(rec.map(a=>a.id))); }catch(e){}
   if(!registered){
     registered = true;
     const v = score>15?"recomendado":score>=10?"precaucion":"no_recomendado";
@@ -338,6 +381,80 @@ $("share").onclick = async ()=>{
   try{ if(navigator.share){ await navigator.share({title:"KFV", text:t, url:location.href}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
   try{ await navigator.clipboard.writeText(t+" "+location.href); $("share").textContent="¡Copiado!"; }catch(e){}
 };
+// ───── Ruta de trabajo ─────
+const L = window.KFV_LECCIONES || [];
+let curLesson = null;
+function getDone(){ try{ return JSON.parse(localStorage.getItem("kfv_done")||"[]"); }catch(e){ return []; } }
+function setDone(d){ try{ localStorage.setItem("kfv_done", JSON.stringify(d)); }catch(e){} }
+function getRec(){ try{ return JSON.parse(localStorage.getItem("kfv_rec")||"[]"); }catch(e){ return []; } }
+function subBtn(l, done){
+  return `<button class="sub${done.includes(l.id)?" done":""}" data-l="${l.id}"><span class="ck">${done.includes(l.id)?"✓":""}</span><span class="st">${l.titulo}<small>${l.resumen}</small></span><span class="ar">›</span></button>`;
+}
+function planCard(a, i){
+  const done = getDone(), ls = L.filter(l=>l.area===a.id);
+  return `<div class="plan"><div class="ph"><span class="pn">${i+1}</span><b>${a.name}</b><span class="ps">${a.s.toFixed(1)} / 4</span></div>
+    <p class="small">${a.tip}</p><div class="subs">${ls.map(l=>subBtn(l,done)).join("")}</div></div>`;
+}
+function renderBiblio(){
+  const done = getDone(), rec = getRec();
+  const order = [...AREAS].sort((x,y)=>(rec.includes(y.id)?1:0)-(rec.includes(x.id)?1:0));
+  $("bList").innerHTML = order.map(a=>{
+    const ls = L.filter(l=>l.area===a.id), n = ls.filter(l=>done.includes(l.id)).length;
+    return `<div class="card"><h2>${a.name}${rec.includes(a.id)?'<span class="rec">Recomendado para ti</span>':""}</h2>
+      <p class="small">${n} de ${ls.length} trabajados</p><div class="subs">${ls.map(l=>subBtn(l,done)).join("")}</div></div>`;
+  }).join("");
+  const n = L.filter(l=>done.includes(l.id)).length;
+  $("bProg").style.width = (L.length? n/L.length*100 : 0) + "%";
+  $("bCount").textContent = `${n} de ${L.length} subtemas trabajados`;
+}
+function openLesson(id){
+  const l = L.find(x=>x.id===id); if(!l) return;
+  if(view!=="leccion") lessonReturn = view;
+  curLesson = l;
+  const a = AREAS.find(x=>x.id===l.area);
+  $("lBody").innerHTML = `<div class="area">${a.name}</div><h2>${l.titulo}</h2><p class="lead">${l.resumen}</p>
+    <h3>Por qué importa</h3>${l.porque.map(p=>`<p>${p}</p>`).join("")}
+    <h3>Señales a observar</h3><ul>${l.senales.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <h3>Ejercicio práctico</h3><ol>${l.ejercicio.map(x=>`<li>${x}</li>`).join("")}</ol>
+    <h3>Preguntas para conversar</h3><ul>${l.preguntas.map(x=>`<li>${x}</li>`).join("")}</ul>
+    ${l.ayuda?`<div class="help"><b>Cuándo pedir ayuda:</b> ${l.ayuda}</div>`:""}
+    <p class="small" style="margin-top:18px">Contenido de orientación basado en investigación sobre parejas. No reemplaza la consejería profesional.</p>`;
+  updDone();
+  const same = L.filter(x=>x.area===l.area), i = same.indexOf(l);
+  const nx = same[i+1];
+  $("lNext").classList.toggle("hidden", !nx);
+  $("lNext").dataset.l = nx ? nx.id : "";
+  show("leccion");
+}
+function updDone(){
+  const d = getDone().includes(curLesson.id);
+  $("lDone").textContent = d ? "✓ Trabajado" : "Marcar como trabajado";
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest(".sub[data-l]"); if(b) openLesson(b.dataset.l);
+});
+$("lDone").onclick = ()=>{
+  const d = getDone(), i = d.indexOf(curLesson.id);
+  if(i<0) d.push(curLesson.id); else d.splice(i,1);
+  setDone(d); updDone();
+};
+$("lNext").onclick = ()=>{ if($("lNext").dataset.l) openLesson($("lNext").dataset.l); };
+$("lBack").onclick = ()=>{
+  const to = lessonReturn;
+  if(to==="biblio") renderBiblio();
+  if(to==="result") refreshResultChecks();
+  show(to);
+};
+function refreshResultChecks(){
+  const done = getDone();
+  document.querySelectorAll("#rTips .sub[data-l]").forEach(b=>{
+    const ok = done.includes(b.dataset.l); b.classList.toggle("done", ok); b.querySelector(".ck").textContent = ok?"✓":"";
+  });
+}
+$("openBiblio").onclick = ()=>{ biblioReturn = "home"; renderBiblio(); show("biblio"); };
+$("rBiblio").onclick = ()=>{ biblioReturn = "result"; renderBiblio(); show("biblio"); };
+$("bBack").onclick = ()=>{ if(biblioReturn==="result") refreshResultChecks(); else loadHist(); show(biblioReturn); };
+
 loadHist();
 if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
