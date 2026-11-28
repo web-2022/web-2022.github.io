@@ -327,6 +327,18 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
 .audio .eq i:nth-child(2){animation-delay:-.3s}.audio .eq i:nth-child(3){animation-delay:-.6s}
 @keyframes eq{0%,100%{height:4px}50%{height:14px}}
 
+/* Botón Escuchar en textos */
+.rd{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:6px 0 4px;padding:6px 14px 6px 10px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--brand) 45%,transparent);background:color-mix(in srgb,var(--brand) 8%,var(--card));color:var(--brand);font:800 14px var(--fb);cursor:pointer}
+.rd svg{width:18px;height:18px}
+.rd.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.rd.lt{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+.rd.lt.on{background:#fff;color:var(--plum)}
+.rd .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.rd .eq i{width:3px;background:currentColor;border-radius:2px;animation:eq 1s ease-in-out infinite}
+.rd .eq i:nth-child(2){animation-delay:-.3s}.rd .eq i:nth-child(3){animation-delay:-.6s}
+.no-tts .rd{display:none}
+.plan .rd{margin-top:0}
+
 /* Cuenta y evolución */
 .linkw{display:block;margin:14px auto 0;background:none;border:0;color:rgba(255,236,240,.9);font:700 15px var(--fb);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
 .acct h2{font-size:24px;margin-bottom:4px}
@@ -407,6 +419,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
     <div class="wrap rv">
       <div class="eyebrow">Cómo funciona</div>
       <h2>Tres pasos para decidir con la cabeza y el corazón</h2>
+      <button class="rd" type="button" data-read="#como .steps" aria-label="Escuchar este texto"></button>
       <div class="steps">
         <div class="step"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
           <div><h3>Responde con honestidad</h3><p>21 preguntas sobre ti y sobre esa persona, en 5 áreas que predicen si una relación dura.</p></div></div>
@@ -422,7 +435,8 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
     <div class="wrap rv">
       <div class="eyebrow">Tu nota</div>
       <h2>¿Qué significa tu resultado?</h2>
-      <div class="scale3">
+      <button class="rd" type="button" data-read="#escala .zones" aria-label="Escuchar este texto"></button>
+      <div class="scale3" id="escala">
         <div class="scalebar" aria-hidden="true"></div>
         <div class="scalenums" aria-hidden="true"><span>0</span><span>10</span><span>15</span><span>20</span></div>
         <div class="zones">
@@ -498,6 +512,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
       <div class="bar"><i id="rMark"></i></div>
       <div class="scale"><span>0</span><span>10</span><span>15</span><span>20</span></div>
       <p id="rText"></p>
+      <button class="rd lt" type="button" data-read="#rText" aria-label="Escuchar la explicación"></button>
     </div>
     <div id="rAlerts"></div>
     <div class="card">
@@ -766,7 +781,7 @@ function subBtn(l, done){
 function planCard(a, i){
   const done = getDone(), ls = L.filter(l=>l.area===a.id);
   return `<div class="plan"><div class="ph"><span class="pn">${i+1}</span><b>${a.name}</b><span class="ps">${a.s.toFixed(1)} / 4</span></div>
-    <p class="small">${a.tip}</p><div class="subs">${ls.map(l=>subBtn(l,done)).join("")}</div></div>`;
+    <p class="small" id="tip-${a.id}">${a.tip}</p><button class="rd" type="button" data-read="#tip-${a.id}" aria-label="Escuchar"></button><div class="subs">${ls.map(l=>subBtn(l,done)).join("")}</div></div>`;
 }
 function renderBiblio(){
   const done = getDone(), rec = getRec();
@@ -895,17 +910,48 @@ function aNext(){
   u.onerror = e=>{ if(e.error==="interrupted"||e.error==="canceled") return; aIdx++; aNext(); };
   speechSynthesis.speak(u);
 }
-function audioStop(){ if(!TTS) return; aState = "idle"; aIdx = 0; clearTimeout(aTimer); speechSynthesis.cancel(); aRender(); }
+function audioStop(){ if(!TTS) return; if(rdBtn) rdStop(); aState = "idle"; aIdx = 0; clearTimeout(aTimer); speechSynthesis.cancel(); aRender(); }
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-audio]"); if(!b || !curLesson) return;
   const act = b.dataset.audio;
-  if(act==="play"){ if(aState==="idle"){ aSeg = audioScript(curLesson); aIdx = 0; } speechSynthesis.cancel(); aState = "playing"; aRender(); aNext(); }
+  if(act==="play"){ rdStop(); if(aState==="idle"){ aSeg = audioScript(curLesson); aIdx = 0; } speechSynthesis.cancel(); aState = "playing"; aRender(); aNext(); }
   if(act==="pause"){ aState = "paused"; clearTimeout(aTimer); speechSynthesis.cancel(); aRender(); }
   if(act==="stop") audioStop();
 });
 // Detener el audio al salir de la lección o de la app
 new MutationObserver(()=>{ if($("leccion").classList.contains("hidden") && aState!=="idle") audioStop(); }).observe($("leccion"), {attributes:true, attributeFilter:["class"]});
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && aState==="playing"){ aState="paused"; clearTimeout(aTimer); if(TTS) speechSynthesis.cancel(); aRender(); } });
+
+// ───── Botones "Escuchar" en textos ─────
+let rdBtn = null, rdSeg = [], rdIdx = 0;
+const RD_ICON = {on:SV('<path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'), off:SV('<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>')};
+function rdPaint(b, on){ b.classList.toggle("on", on); b.innerHTML = on ? `${RD_ICON.off}Detener <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>` : `${RD_ICON.on}Escuchar`; }
+function rdStop(){ if(!TTS) return; if(rdBtn){ rdPaint(rdBtn,false); rdBtn = null; } rdSeg = []; speechSynthesis.cancel(); }
+function rdNext(){
+  if(!rdBtn) return;
+  if(rdIdx >= rdSeg.length){ rdStop(); return; }
+  const u = new SpeechSynthesisUtterance(rdSeg[rdIdx]);
+  u.lang = aVoice ? aVoice.lang : "es-419"; if(aVoice) u.voice = aVoice; u.rate = 0.95;
+  const me = rdBtn;
+  u.onend = ()=>{ if(rdBtn!==me) return; rdIdx++; setTimeout(rdNext, 150); };
+  u.onerror = e=>{ if(rdBtn!==me || e.error==="interrupted" || e.error==="canceled") return; rdIdx++; rdNext(); };
+  speechSynthesis.speak(u);
+}
+function rdInit(root){ (root||document).querySelectorAll(".rd:not([data-ready])").forEach(b=>{ b.dataset.ready="1"; rdPaint(b,false); }); }
+if(!TTS) document.documentElement.classList.add("no-tts");
+document.addEventListener("click", e=>{
+  const b = e.target.closest(".rd[data-read]"); if(!b || !TTS) return;
+  if(rdBtn === b){ rdStop(); return; }
+  if(typeof audioStop==="function" && aState!=="idle") audioStop();
+  rdStop();
+  const t = document.querySelector(b.dataset.read); if(!t) return;
+  const text = (t.innerText || t.textContent).split(/\n+/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean).map(s=>/[.!?:]$/.test(s)?s:s+".").join(" ");
+  rdSeg = text.split(/(?<=[.!?:])\s+/).filter(Boolean); rdIdx = 0; rdBtn = b; rdPaint(b,true); rdNext();
+});
+new MutationObserver(()=>{ rdStop(); rdInit(); }).observe(document.body, {attributes:true, attributeFilter:["data-view"]});
+new MutationObserver(()=>rdInit()).observe(document.body, {childList:true, subtree:true});
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) rdStop(); });
+rdInit();
 
 function openLesson(id){
   const l = L.find(x=>x.id===id); if(!l) return;
@@ -916,7 +962,9 @@ function openLesson(id){
   $("lBody").innerHTML = `<header class="lhead"><div class="area">${a.name}</div><h2>${l.titulo}</h2><p class="lead">${l.resumen}</p>${AUDIO_AREAS.includes(l.area) && TTS ? `<div class="audio" id="aBox"></div>` : ""}</header>
     <div class="lbody">
     ${metaHTML(l)}
-    <h3><i>${SICON.why}</i>Por qué importa</h3>${l.porque.map(p=>`<p>${p}</p>`).join("")}
+    <h3><i>${SICON.why}</i>Por qué importa</h3>
+    <button class="rd" type="button" data-read="#lWhy" aria-label="Escuchar por qué importa"></button>
+    <div id="lWhy">${l.porque.map(p=>`<p>${p}</p>`).join("")}</div>
     <h3><i>${SICON.eye}</i>Señales de alerta</h3>
     <p class="small">Si te reconoces en alguna, es un punto a trabajar, no una sentencia.</p>
     ${senalesHTML(l)}
