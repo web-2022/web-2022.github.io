@@ -199,6 +199,18 @@ body[data-view=home] .topbar{display:none}
 .punch{margin-top:22px;font:600 20px/1.4 var(--fd);text-align:center}
 .punch b{color:var(--brand)}
 
+/* Música de fondo */
+.mus{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px 8px 10px;border-radius:999px;cursor:pointer;
+  font:800 14px var(--fb);color:#fff;background:rgba(30,8,20,.45);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+body:not([data-view=home]) .mus{color:var(--brand);background:color-mix(in srgb,var(--card) 85%,transparent);border-color:var(--line);top:max(8px,env(safe-area-inset-top))}
+body:not([data-view=home]) .topbar{padding-right:150px}
+.mus svg{width:18px;height:18px}
+.mus .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.mus .eq i{width:3px;background:currentColor;border-radius:2px;animation:eq 1.2s ease-in-out infinite}
+.mus .eq i:nth-child(2){animation-delay:-.4s}.mus .eq i:nth-child(3){animation-delay:-.8s}
+body .mus.on,body:not([data-view=home]) .mus.on{background:linear-gradient(135deg,var(--coral),#e0487a 60%,var(--plum));color:#fff;border-color:transparent}
+.no-audio .mus{display:none}
+
 /* ── Pantallas de la app ── */
 .app{padding-top:18px;padding-bottom:60px}
 body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-mix(in srgb,var(--rose) 22%,transparent),transparent 70%),radial-gradient(70% 40% at 0% 100%,color-mix(in srgb,var(--coral) 12%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
@@ -440,6 +452,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
 </head>
 <body data-view="home">
 
+<button class="mus" id="musBtn" type="button" aria-pressed="false" aria-label="Activar música de fondo"></button>
 <header class="topbar">
   <button class="mark" id="goHome" aria-label="Ir al inicio"><i aria-hidden="true"></i>KFV</button>
   <span class="tb-r" id="tbInfo"></span>
@@ -1372,6 +1385,108 @@ if(!RM){
   }
 }
 syncView();
+}
+</script>
+<script>
+{
+// ───── Música ambiental generada en el navegador (sin archivos) ─────
+const AC = window.AudioContext || window.webkitAudioContext;
+const btn = document.getElementById("musBtn");
+if(!AC){ document.documentElement.classList.add("no-audio"); }
+else {
+  const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+  // Progresión cálida: Dmaj7 – Bm7 – Gmaj7 – A6
+  const CHORDS = [[50,54,57,61],[47,50,54,57],[43,47,50,54],[45,49,52,54]];
+  const BELLS = [74,76,78,81,83,86]; // pentatónica de Re, octava alta
+  const BAR = 8; // segundos por acorde
+  let ctx, master, wet, lp, on = false, timer = 0, nextT = 0, ci = 0, duckT = 0, bellT = 0;
+  const VOL = 0.11, DUCK = 0.035;
+  function build(){
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0;
+    lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1600; lp.Q.value = .3;
+    const conv = ctx.createConvolver(), len = ctx.sampleRate * 3.5, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for(let c=0;c<2;c++){ const d = ir.getChannelData(c); for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/len, 2.6); }
+    conv.buffer = ir;
+    wet = ctx.createGain(); wet.gain.value = .55;
+    const dry = ctx.createGain(); dry.gain.value = .6;
+    lp.connect(dry); lp.connect(conv); conv.connect(wet);
+    dry.connect(master); wet.connect(master); master.connect(ctx.destination);
+  }
+  function pad(t, chord){
+    chord.forEach((n,k)=>{
+      [-4, 4].forEach(det=>{
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = k===0 ? "sine" : "triangle"; o.frequency.value = NOTE(n); o.detune.value = det;
+        const peak = (k===0 ? .09 : .045);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(peak, t + 2.8);
+        g.gain.setValueAtTime(peak, t + BAR - 1);
+        g.gain.linearRampToValueAtTime(0, t + BAR + 2.5);
+        o.connect(g); g.connect(lp); o.start(t); o.stop(t + BAR + 2.6);
+      });
+    });
+  }
+  function bell(t){
+    const n = BELLS[Math.floor(Math.random()*BELLS.length)];
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = NOTE(n); o2.type = "sine"; o2.frequency.value = NOTE(n) * 2.01;
+    const g2 = ctx.createGain(); g2.gain.value = .25;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + 3.2);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(lp);
+    o.start(t); o2.start(t); o.stop(t + 3.3); o2.stop(t + 3.3);
+  }
+  function tick(){
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    while(nextT < now + 1){
+      pad(nextT, CHORDS[ci % CHORDS.length]); ci++;
+      bellT = Math.max(bellT, nextT + 1.5);
+      nextT += BAR;
+    }
+    while(bellT < now + 1){ bell(bellT); bellT += 2.2 + Math.random()*3.2; }
+    // bajar el volumen mientras se lee en voz alta
+    const speaking = ("speechSynthesis" in window) && speechSynthesis.speaking;
+    const target = on ? (speaking ? DUCK : VOL) : 0;
+    if(Math.abs(master.gain.value - target) > .002 && now > duckT){ master.gain.cancelScheduledValues(now); master.gain.setTargetAtTime(target, now, .6); duckT = now + .5; }
+  }
+  function paint(){
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on);
+    btn.setAttribute("aria-label", on ? "Pausar música de fondo" : "Activar música de fondo");
+    btn.innerHTML = on
+      ? `<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Música`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Música`;
+  }
+  function start(){
+    if(!ctx) build();
+    if(ctx.state === "suspended") ctx.resume();
+    on = true; nextT = Math.max(nextT, ctx.currentTime + .1); bellT = nextT + 2;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(VOL, ctx.currentTime, 1.2);
+    clearInterval(timer); timer = setInterval(tick, 400); tick();
+    paint(); try{ localStorage.setItem("kfv_music","1"); }catch(e){}
+  }
+  function stop(save=true){
+    on = false; paint();
+    if(ctx){ master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, .4);
+      setTimeout(()=>{ if(!on && ctx){ clearInterval(timer); ctx.suspend(); } }, 1800); }
+    if(save){ try{ localStorage.setItem("kfv_music","0"); }catch(e){} }
+  }
+  btn.addEventListener("click", ()=> on ? stop() : start());
+  // Si la persona la dejó activada, se reanuda con su primer toque (el navegador no permite sonido automático)
+  let pref = "0"; try{ pref = localStorage.getItem("kfv_music") || "0"; }catch(e){}
+  if(pref === "1"){
+    const resume = e=>{ if(e.target.closest && e.target.closest("#musBtn")) return; if(!on) start(); removeEventListener("pointerdown", resume, true); removeEventListener("keydown", resume, true); };
+    addEventListener("pointerdown", resume, true); addEventListener("keydown", resume, true);
+  }
+  document.addEventListener("visibilitychange", ()=>{
+    if(!ctx) return;
+    if(document.hidden){ if(on){ ctx.suspend(); } }
+    else if(on){ ctx.resume(); }
+  });
+  paint();
+}
 }
 </script>
 </body>
