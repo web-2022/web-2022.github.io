@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7a2e4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>KFV · ¿Estás listo/a para esta relación?</title>
+<style>
+  :root{
+    --bg:#fbf7f4; --card:#ffffff; --ink:#2b2226; --muted:#7b6f74; --line:#eadfe3;
+    --brand:#7a2e4a; --brand2:#b8577a;
+    --red:#c0392b; --amber:#d68910; --green:#1e8449;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1b1619; --card:#262024; --ink:#f3ecef; --muted:#b3a6ac; --line:#3a3036; --brand:#e07aa0; --brand2:#f0a3bf; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+  header{text-align:center;padding:18px 0 8px}
+  .logo{font-size:44px;font-weight:800;letter-spacing:4px;color:var(--brand);margin:0}
+  .tag{color:var(--muted);margin:4px 0 0;font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+  h2{margin:0 0 8px;font-size:20px}
+  p{margin:8px 0}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+  .btn.sec{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .row{display:flex;gap:10px;margin-top:14px}
+  .row .btn{flex:1}
+  input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+  .progress{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 4px}
+  .progress div{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));width:0;transition:width .3s}
+  .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .area{font-size:13px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:1px}
+  .q{font-size:18px;font-weight:600;margin:8px 0 16px}
+  .opt{display:block;width:100%;text-align:left;padding:13px 14px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
+  .opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);font-weight:600}
+  .score{text-align:center}
+  .big{font-size:72px;font-weight:800;line-height:1;margin:6px 0}
+  .big small{font-size:24px;color:var(--muted);font-weight:600}
+  .verdict{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700;margin:6px 0}
+  .bar{position:relative;height:14px;border-radius:8px;margin:18px 0 6px;background:linear-gradient(90deg,var(--red) 0 50%,var(--amber) 50% 75%,var(--green) 75% 100%)}
+  .bar i{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .breakdown div{margin:10px 0}
+  .breakdown .lbl{display:flex;justify-content:space-between;font-size:14px}
+  .alert{border-left:5px solid var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);padding:12px 14px;border-radius:10px;margin:12px 0}
+  .tip{border-left:4px solid var(--brand);padding:6px 12px;margin:10px 0}
+  .small{font-size:13px;color:var(--muted)}
+  ul{padding-left:20px;margin:8px 0}
+  .hist{font-size:14px}
+  .hist div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 class="logo">KFV</h1>
+    <p class="tag">Antes de empezar una relación, mírala con claridad.</p>
+  </header>
+
+  <!-- INICIO -->
+  <section id="home">
+    <div class="card">
+      <h2>¿Para qué sirve KFV?</h2>
+      <p>Muchas relaciones terminan en divorcio o infidelidad por señales que estaban ahí desde el principio. KFV te hace <b>21 preguntas</b> sobre ti y sobre la persona con la que piensas iniciar una relación, y te da una <b>nota de 0 a 20</b>.</p>
+      <ul>
+        <li><b>Menos de 10:</b> no se recomienda iniciar la relación por ahora.</li>
+        <li><b>De 10 a 15:</b> puedes intentarlo, pero con precaución: hay puntos que trabajar.</li>
+        <li><b>Más de 15:</b> se recomienda iniciar la relación.</li>
+      </ul>
+      <p class="small">Responde con honestidad: nadie más ve tus respuestas, todo queda en tu teléfono.</p>
+    </div>
+    <div class="card">
+      <label for="who" class="small">Nombre o apodo de la persona (opcional)</label>
+      <input id="who" type="text" placeholder="Ej.: Ana, Carlos..." maxlength="30">
+      <div style="height:14px"></div>
+      <button class="btn" id="start">Empezar el cuestionario</button>
+    </div>
+    <div class="card hidden" id="histCard">
+      <h2>Tus resultados anteriores</h2>
+      <div class="hist" id="hist"></div>
+    </div>
+    <p class="small" style="text-align:center">KFV es una guía de reflexión. No predice el futuro ni reemplaza la consejería de pareja o psicológica.</p>
+  </section>
+
+  <!-- CUESTIONARIO -->
+  <section id="quiz" class="hidden">
+    <div class="meta"><span id="count"></span><span id="pct"></span></div>
+    <div class="progress"><div id="prog"></div></div>
+    <div class="card">
+      <div class="area" id="area"></div>
+      <div class="q" id="qtext"></div>
+      <div id="opts"></div>
+      <div class="row">
+        <button class="btn sec" id="back">Atrás</button>
+        <button class="btn" id="next" disabled>Siguiente</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="result" class="hidden">
+    <div class="card score">
+      <div class="small" id="rWho"></div>
+      <div class="big" id="rScore"></div>
+      <div class="verdict" id="rVerdict"></div>
+      <div class="bar"><i id="rMark"></i></div>
+      <div class="scale"><span>0</span><span>10</span><span>15</span><span>20</span></div>
+      <p id="rText" style="text-align:left;margin-top:14px"></p>
+    </div>
+    <div id="rAlerts"></div>
+    <div class="card">
+      <h2>Tu nota por áreas</h2>
+      <div class="breakdown" id="rBreak"></div>
+    </div>
+    <div class="card">
+      <h2>Qué trabajar primero</h2>
+      <div id="rTips"></div>
+    </div>
+    <div class="row">
+      <button class="btn sec" id="share">Compartir</button>
+      <button class="btn" id="again">Volver al inicio</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// Opciones estándar (de acuerdo / en desacuerdo)
+const AGREE = ["Totalmente en desacuerdo","En desacuerdo","Ni de acuerdo ni en desacuerdo","De acuerdo","Totalmente de acuerdo"];
+
+// rev = true: estar de acuerdo es MALO. flag = alerta roja si respuesta >= 3 (De acuerdo)
+const AREAS = [
+  {id:"yo",   name:"Tu preparación personal", tip:"Antes de pensar en la otra persona, mírate a ti. Sanar la relación anterior, tener cierta estabilidad y estar bien a solas evita que elijas pareja por necesidad o soledad."},
+  {id:"conoc",name:"Conocimiento mutuo",      tip:"Date más tiempo. Conoce a la persona en situaciones difíciles (estrés, cansancio, problemas), conoce a su familia y amigos, y no dejes que la presión de afuera decida por ti."},
+  {id:"com",  name:"Comunicación y conflictos",tip:"La forma en que discuten predice mucho. Si hay gritos, burlas o desprecio, o si no logran reconciliarse, eso tiende a empeorar con el tiempo, no a mejorar solo. Un taller o consejería de pareja puede ayudar."},
+  {id:"val",  name:"Valores y proyecto de vida",tip:"Hablen claro de hijos, dinero, fe, dónde vivir y qué esperan de la relación. Pensar que \"el otro va a cambiar\" es una de las causas más comunes de ruptura."},
+  {id:"conf", name:"Confianza y respeto",     tip:"Sin confianza y respeto no hay base. El control, los celos excesivos y las mentiras importantes son señales de alerta, no de amor."}
+];
+
+const QS = [
+  {a:"yo", t:"Me siento bien estando solo/a; no busco pareja para llenar un vacío o escapar de la soledad."},
+  {a:"yo", t:"Ya superé mi relación anterior: no pienso en volver ni comparo constantemente."},
+  {a:"yo", t:"Tengo una estabilidad básica (trabajo o estudios, orden en mis finanzas) para sostener una relación."},
+  {a:"yo", t:"Sé reconocer mis errores y pedir disculpas sin justificarme."},
+
+  {a:"conoc", t:"Conozco a esta persona hace suficiente tiempo y la he visto en situaciones distintas (estrés, cansancio, problemas)."},
+  {a:"conoc", t:"Conozco a su familia y amigos, y ella/él conoce a los míos."},
+  {a:"conoc", t:"Sé por qué terminaron sus relaciones anteriores y su explicación me parece coherente."},
+  {a:"conoc", t:"Me siento presionado/a a formalizar rápido (por la edad, la familia, un embarazo o la soledad).", rev:true},
+
+  {a:"com", t:"Cuando discutimos, podemos hablar sin insultos, gritos ni burlas."},
+  {a:"com", t:"Después de un desacuerdo, logramos arreglarlo y reconciliarnos."},
+  {a:"com", t:"A veces me trata con desprecio, sarcasmo o me hace sentir menos.", rev:true, flag:"Hay desprecio o humillación en el trato. Es uno de los predictores más fuertes de que una relación termine."},
+  {a:"com", t:"Puedo decirle lo que pienso sin miedo a cómo va a reaccionar."},
+
+  {a:"val", t:"Estamos de acuerdo sobre tener (o no tener) hijos."},
+  {a:"val", t:"Manejamos el dinero de forma parecida (ahorro, deudas, gastos)."},
+  {a:"val", t:"Coincidimos en los temas que son importantes para nosotros (fe, dónde vivir, el rol de la familia)."},
+  {a:"val", t:"Queremos lo mismo de la relación (algo serio y a largo plazo, o no)."},
+
+  {a:"conf", t:"Es una persona coherente: lo que dice coincide con lo que hace."},
+  {a:"conf", t:"Revisa mi celular, controla con quién hablo o intenta alejarme de mi familia y amigos.", rev:true, flag:"Hay conductas de control o aislamiento. Suelen aumentar con el tiempo."},
+  {a:"conf", t:"Me ha mentido en cosas importantes o le he descubierto engaños.", rev:true, flag:"Ya hubo mentiras o engaños importantes. La confianza rota desde el inicio es muy difícil de reconstruir."},
+  {a:"conf", t:"Respeta mis límites, mi tiempo y mis decisiones."},
+
+  {a:"conf", t:"¿Alguna vez te ha empujado, golpeado, amenazado o te ha dado miedo por tu seguridad?", yn:true}
+];
+
+let answers = new Array(QS.length).fill(null);
+let idx = 0, who = "";
+const $ = id => document.getElementById(id);
+
+function show(id){ ["home","quiz","result"].forEach(s => $(s).classList.toggle("hidden", s!==id)); window.scrollTo(0,0); }
+
+function render(){
+  const q = QS[idx], area = AREAS.find(a=>a.id===q.a);
+  $("count").textContent = `Pregunta ${idx+1} de ${QS.length}`;
+  $("pct").textContent = Math.round(idx/QS.length*100) + "%";
+  $("prog").style.width = (idx/QS.length*100) + "%";
+  $("area").textContent = q.yn ? "Seguridad" : area.name;
+  $("qtext").textContent = q.t;
+  const opts = q.yn ? ["No, nunca","Sí, alguna vez"] : AGREE;
+  $("opts").innerHTML = "";
+  opts.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt" + (answers[idx]===i ? " sel" : "");
+    b.textContent = o;
+    b.onclick = () => { answers[idx]=i; render(); setTimeout(()=>{ if(idx<QS.length-1){ idx++; render(); } else finish(); }, 220); };
+    $("opts").appendChild(b);
+  });
+  $("back").disabled = idx===0;
+  $("next").disabled = answers[idx]===null;
+  $("next").textContent = idx===QS.length-1 ? "Ver mi nota" : "Siguiente";
+}
+
+function points(q, v){ // 0..1
+  const p = v/4; return q.rev ? 1-p : p;
+}
+
+function finish(){
+  const per = {}; AREAS.forEach(a=>per[a.id]=0);
+  const alerts = [];
+  let total = 0, violence = false;
+  QS.forEach((q,i)=>{
+    const v = answers[i];
+    if(q.yn){ violence = v===1; return; }
+    const p = points(q,v); per[q.a]+=p; total+=p;
+    if(q.flag && v>=3) alerts.push(q.flag);
+  });
+  // 20 preguntas puntuables × 1 punto = 20
+  let score = Math.round(total*10)/10;
+  let capped = false;
+  if(violence){ score = Math.min(score, 5); capped = true; }
+  else if(alerts.length && score > 9.5){ score = Math.min(score, 9.5); capped = true; }
+
+  let verdict, color, text;
+  if(score > 15){ verdict="Se recomienda iniciar la relación"; color="var(--green)";
+    text="Tienen una base sólida: buena comunicación, valores parecidos y confianza. Ninguna relación está garantizada, pero empiezan con ventaja. Sigan cuidando lo que ya hacen bien."; }
+  else if(score >= 10){ verdict="Con precaución"; color="var(--amber)";
+    text="Hay cosas buenas, pero también puntos importantes por resolver. Puedes iniciar la relación sin apuro, hablando claro sobre las áreas con nota baja antes de pensar en algo más serio como convivir o casarse."; }
+  else { verdict="No se recomienda por ahora"; color="var(--red)";
+    text="Hoy hay demasiadas señales en contra. No significa que la persona sea mala, sino que la relación tiene altas probabilidades de terminar mal si empieza así. Date tiempo y vuelve a hacer el test más adelante."; }
+  if(capped) text += " (Tu nota se limitó por las señales de alerta que aparecen abajo.)";
+
+  $("rWho").textContent = who ? `Tu resultado con ${who}` : "Tu resultado";
+  $("rScore").innerHTML = `${score.toFixed(1).replace(".0","")}<small>/20</small>`;
+  $("rVerdict").textContent = verdict; $("rVerdict").style.background = color;
+  $("rMark").style.left = (score/20*100) + "%";
+  $("rText").textContent = text;
+
+  let ah = "";
+  if(violence) ah += `<div class="alert"><b>Tu seguridad es lo primero.</b> La violencia o las amenazas no son normales en una relación y no se solucionan con amor. En Perú puedes llamar gratis a la <b>Línea 100</b> (24 horas) o escribir al chat 100. Si estás en peligro inmediato, llama al <b>105</b>.</div>`;
+  alerts.forEach(a => ah += `<div class="alert"><b>Señal de alerta:</b> ${a}</div>`);
+  $("rAlerts").innerHTML = ah;
+
+  // Áreas: cada una vale 4 puntos (20 / 5 áreas)
+  const sorted = AREAS.map(a=>({...a, s:per[a.id]})).sort((x,y)=>x.s-y.s);
+  $("rBreak").innerHTML = AREAS.map(a=>{
+    const s = per[a.id], pc = s/4*100;
+    const c = pc>=75?"var(--green)":pc>=50?"var(--amber)":"var(--red)";
+    return `<div><div class="lbl"><span>${a.name}</span><b>${s.toFixed(1)} / 4</b></div>
+      <div class="progress"><div style="width:${pc}%;background:${c}"></div></div></div>`;
+  }).join("");
+  const weak = sorted.filter(a=>a.s<3).slice(0,2);
+  $("rTips").innerHTML = (weak.length ? weak : [sorted[0]]).map(a=>`<div class="tip"><b>${a.name}:</b> ${a.tip}</div>`).join("")
+    + `<p class="small">Si el resultado te deja dudas, conversar con un consejero o psicólogo antes de comprometerte es una inversión, no un fracaso.</p>`;
+
+  window._last = {score, verdict};
+  saveHist(score, verdict);
+  $("prog").style.width="100%";
+  show("result");
+}
+
+function saveHist(score, verdict){
+  try{
+    const h = JSON.parse(localStorage.getItem("kfv_hist")||"[]");
+    h.unshift({w: who||"Sin nombre", s: score, v: verdict, d: new Date().toLocaleDateString("es-PE")});
+    localStorage.setItem("kfv_hist", JSON.stringify(h.slice(0,10)));
+  }catch(e){}
+}
+function loadHist(){
+  try{
+    const h = JSON.parse(localStorage.getItem("kfv_hist")||"[]");
+    if(!h.length) return;
+    $("histCard").classList.remove("hidden");
+    $("hist").innerHTML = h.map(x=>`<div><span>${esc(x.w)} · ${x.d}</span><b>${x.s}/20</b></div>`).join("");
+  }catch(e){}
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+$("start").onclick = ()=>{ who = $("who").value.trim(); answers.fill(null); idx=0; show("quiz"); render(); };
+$("back").onclick = ()=>{ if(idx>0){ idx--; render(); } };
+$("next").onclick = ()=>{ if(answers[idx]===null) return; if(idx<QS.length-1){ idx++; render(); } else finish(); };
+$("again").onclick = ()=>{ loadHist(); show("home"); };
+$("share").onclick = async ()=>{
+  const t = `Hice el test KFV y saqué ${window._last.score}/20: ${window._last.verdict}. ¿Te animas a hacerlo?`;
+  try{ if(navigator.share){ await navigator.share({title:"KFV", text:t, url:location.href}); return; } }catch(e){ if(e && e.name==="AbortError") return; }
+  try{ await navigator.clipboard.writeText(t+" "+location.href); $("share").textContent="¡Copiado!"; }catch(e){}
+};
+loadHist();
+if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
