@@ -182,6 +182,23 @@ body[data-view=home] .topbar{display:none}
 .foot{text-align:center;padding:34px 18px 50px;color:var(--muted);font-size:14px}
 .foot .btn{max-width:420px;margin:0 auto 18px}
 
+.risks{display:grid;gap:12px;margin-top:18px}
+@media(min-width:700px){.risks{grid-template-columns:1fr 1fr}}
+.risk{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.rico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.rico svg{width:24px;height:24px}
+.risk h3{font-size:18px;margin:0 0 2px}
+.risk p{margin:0;font-size:15px;color:var(--muted)}
+.avh{font-size:22px;margin:28px 0 10px}
+.avoid{display:grid;gap:10px}
+.av{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.av s{color:var(--muted);text-decoration-color:var(--red);text-decoration-thickness:2px;font-size:15px}
+.av span{color:var(--coral);font-weight:800;font-size:20px}
+.av b{color:var(--green);font-size:15px}
+@media(max-width:480px){.av{grid-template-columns:1fr}.av span{transform:rotate(90deg);justify-self:start;line-height:1}}
+.punch{margin-top:22px;font:600 20px/1.4 var(--fd);text-align:center}
+.punch b{color:var(--brand)}
+
 /* ── Pantallas de la app ── */
 .app{padding-top:18px;padding-bottom:60px}
 body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-mix(in srgb,var(--rose) 22%,transparent),transparent 70%),radial-gradient(70% 40% at 0% 100%,color-mix(in srgb,var(--coral) 12%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
@@ -471,7 +488,26 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
     </div>
   </div>
 
-  <div class="band alt">
+  <div class="band alt" id="riesgos">
+    <div class="wrap rv">
+      <div class="eyebrow">Por qué importa</div>
+      <h2>¿Qué pasa si empiezan sin estar listos?</h2>
+      <button class="rd" type="button" data-read="#riesgosTxt" aria-label="Escuchar este texto"></button>
+      <div id="riesgosTxt">
+      <p>Muchas rupturas no empiezan con una gran pelea, sino con señales que estaban ahí desde el inicio y nadie quiso mirar.</p>
+      <div class="risks">
+        <div class="risk"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10l6 4M15 10l-6 4"/></svg></div><div><h3>Peleas que se repiten</h3><p>Discusiones por los mismos temas (dinero, familia, celos) que nunca se resuelven y desgastan el cariño.</p></div></div><div class="risk"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div><div><h3>Desconfianza e infidelidad</h3><p>Mentiras, control o engaños que rompen la confianza, muchas veces anunciados por señales que se ignoraron.</p></div></div><div class="risk"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8"/></svg></div><div><h3>Proyectos que chocan</h3><p>Descubrir tarde que no quieren lo mismo: tener hijos, dónde vivir, cómo manejar el dinero.</p></div></div><div class="risk"><div class="rico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/><path d="M12 8l-1.5 4 3 1.5L12 17"/></svg></div><div><h3>Separación o divorcio</h3><p>Una ruptura que duele más cuanto más tiempo, bienes e hijos se comparten.</p></div></div>
+      </div>
+      <h3 class="avh">Lo que puedes evitar con KFV</h3>
+      <div class="avoid">
+        <div class="av"><s>Elegir por soledad o presión</s><span>→</span><b>Decidir con calma y por las razones correctas.</b></div><div class="av"><s>Ignorar las señales de alerta</s><span>→</span><b>Detectarlas a tiempo en ti, en la otra persona y en la relación.</b></div><div class="av"><s>Hablar de lo importante cuando ya es tarde</s><span>→</span><b>Conversar de hijos, dinero y límites antes de comprometerse.</b></div><div class="av"><s>Repetir los errores del pasado</s><span>→</span><b>Trabajar lo que falta con tu ruta de trabajo personal.</b></div>
+      </div>
+      <p class="punch">No se trata de buscar la pareja perfecta, sino de <b>empezar con los ojos abiertos.</b></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
     <div class="wrap rv">
       <div class="eyebrow">Tu nota</div>
       <h2>¿Qué significa tu resultado?</h2>
