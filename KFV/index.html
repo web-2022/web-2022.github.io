@@ -2,138 +2,365 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#7a2e4a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0a13">
+<meta name="description" content="KFV: un test de 21 preguntas que te da una nota de 0 a 20 para decidir si iniciar una relación, con una ruta de trabajo de consejería pre-relación.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <title>KFV · ¿Estás listo/a para esta relación?</title>
 <style>
-  :root{
-    --bg:#fbf7f4; --card:#ffffff; --ink:#2b2226; --muted:#7b6f74; --line:#eadfe3;
-    --brand:#7a2e4a; --brand2:#b8577a;
-    --red:#c0392b; --amber:#d68910; --green:#1e8449;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#1b1619; --card:#262024; --ink:#f3ecef; --muted:#b3a6ac; --line:#3a3036; --brand:#e07aa0; --brand2:#f0a3bf; }
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-  main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
-  header{text-align:center;padding:18px 0 8px}
-  .logo{font-size:44px;font-weight:800;letter-spacing:4px;color:var(--brand);margin:0}
-  .tag{color:var(--muted);margin:4px 0 0;font-size:15px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
-  h2{margin:0 0 8px;font-size:20px}
-  p{margin:8px 0}
-  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
-  .btn.sec{background:transparent;color:var(--brand);border:2px solid var(--brand)}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .row{display:flex;gap:10px;margin-top:14px}
-  .row .btn{flex:1}
-  input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
-  .progress{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 4px}
-  .progress div{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));width:0;transition:width .3s}
-  .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-  .area{font-size:13px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:1px}
-  .q{font-size:18px;font-weight:600;margin:8px 0 16px}
-  .opt{display:block;width:100%;text-align:left;padding:13px 14px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
-  .opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);font-weight:600}
-  .score{text-align:center}
-  .big{font-size:72px;font-weight:800;line-height:1;margin:6px 0}
-  .big small{font-size:24px;color:var(--muted);font-weight:600}
-  .verdict{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700;margin:6px 0}
-  .bar{position:relative;height:14px;border-radius:8px;margin:18px 0 6px;background:linear-gradient(90deg,var(--red) 0 50%,var(--amber) 50% 75%,var(--green) 75% 100%)}
-  .bar i{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:2px;transform:translateX(-2px)}
-  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
-  .breakdown div{margin:10px 0}
-  .breakdown .lbl{display:flex;justify-content:space-between;font-size:14px}
-  .alert{border-left:5px solid var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);padding:12px 14px;border-radius:10px;margin:12px 0}
-  .tip{border-left:4px solid var(--brand);padding:6px 12px;margin:10px 0}
-  .small{font-size:13px;color:var(--muted)}
-  ul{padding-left:20px;margin:8px 0}
-  .hist{font-size:14px}
-  .hist div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
-  .facts .f{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
-  .facts .f:last-of-type{border-bottom:0}
-  .facts .n{flex:none;min-width:84px;font-size:24px;font-weight:800;color:var(--brand);line-height:1.1}
-  .facts .t{font-size:15px}
-  .facts a{color:var(--brand);font-size:13px}
-  .counter{display:inline-block;margin:12px 0 0;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--brand) 12%,transparent);font-size:14px}
-  .counter b{color:var(--brand);font-size:16px}
-  .plan{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
-  .plan .ph{display:flex;align-items:center;gap:10px}
-  .plan .pn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
-  .plan .ps{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
-  .plan li{margin:6px 0;font-size:15px}
-  .subs{margin:10px 0 2px}
-  .sub{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer;min-height:44px}
-  .sub:hover,.sub:focus-visible{border-color:var(--brand)}
-  .sub .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;color:#fff}
-  .sub.done .ck{background:var(--green);border-color:var(--green)}
-  .sub .st{flex:1}
-  .sub .st small{display:block;color:var(--muted);font-size:13px}
-  .sub .ar{color:var(--muted)}
-  .rec{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
-  .link{background:none;border:0;color:var(--brand);font-size:15px;font-weight:700;padding:10px 0;cursor:pointer}
-  .lesson h2{font-size:24px;line-height:1.2;margin:4px 0 6px}
-  .lesson h3{font-size:16px;margin:20px 0 6px;color:var(--brand)}
-  .lesson .lead{font-size:17px;color:var(--muted);margin:0 0 6px}
-  .lesson ol,.lesson ul{padding-left:22px}
-  .lesson li{margin:6px 0}
-  .lesson .help{border-left:5px solid var(--amber);background:color-mix(in srgb,var(--amber) 10%,transparent);padding:10px 14px;border-radius:10px;margin-top:16px}
-  .hidden{display:none}
+/*
+  VOICE: cálido pero lúcido; romance sin cursilería.
+  IDEA: dos esferas (dos personas) que se acercan bajo una luz nocturna: mirar el amor con claridad.
+  PICTURE: hero nocturno con mesh gradient vivo y dos orbes 3D con brillo y sombra.
+  COLOUR/TYPE: ciruela profundo + coral + crema/noche; Fraunces (títulos) + Manrope (texto).
+  LAYOUT: hero a pantalla completa, luego bandas; app de una columna centrada.
+*/
+:root{
+  color-scheme:light dark;
+  --plum:#7a2e4a; --plum-d:#4a1530; --night:#160810; --night2:#2a0f1f;
+  --coral:#ff7a6b; --rose:#f2a3b8; --gold:#ffc98a;
+  --bg:#fbf6f2; --bg2:#f4ebe6; --card:#ffffff; --ink:#24161d; --muted:#7a6870; --line:#ecdfe2;
+  --brand:#7a2e4a; --brand2:#c4547a;
+  --red:#d6453a; --amber:#e39a1f; --green:#1f9a5a;
+  --shadow:0 1px 2px rgba(60,20,40,.06),0 8px 24px -8px rgba(60,20,40,.18),0 24px 48px -24px rgba(60,20,40,.22);
+  --radius:20px;
+  --fd:"Fraunces",Georgia,serif; --fb:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#140a10;--bg2:#1c0f17;--card:#22141c;--ink:#f6edf0;--muted:#bda9b2;--line:#3a2530;--brand:#f08aab;--brand2:#ffb0c4;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px -10px rgba(0,0,0,.6)}
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#140a10;--bg2:#1c0f17;--card:#22141c;--ink:#f6edf0;--muted:#bda9b2;--line:#3a2530;--brand:#f08aab;--brand2:#ffb0c4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 var(--fb);background:var(--bg);color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--fd);font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,5vw,32px)}
+p{margin:10px 0}
+a{color:var(--brand)}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:8px}
+.hidden{display:none!important}
+.small{font-size:14px;color:var(--muted)}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+.eyebrow{font-size:13px;font-weight:800;color:var(--brand);letter-spacing:.02em}
+
+/* ── Botones ── */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:16px;padding:14px 20px;font-size:17px;font-weight:800;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,var(--coral),#e0487a 55%,var(--plum));box-shadow:0 10px 30px -8px rgba(224,72,122,.6),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .2s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -10px rgba(224,72,122,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.sec{background:var(--card);color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand)}
+.btn.sec:hover{box-shadow:inset 0 0 0 2px var(--brand),0 10px 24px -12px rgba(122,46,74,.5)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .btn{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:16px 0;box-shadow:var(--shadow)}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.progress div{height:100%;background:linear-gradient(90deg,var(--coral),var(--brand2),var(--plum));width:0;border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+/* ── Barra superior (fuera de la portada) ── */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;padding-top:max(12px,env(safe-area-inset-top));
+  background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+body[data-view=home] .topbar{display:none}
+.mark{display:flex;align-items:center;gap:8px;font:800 22px/1 var(--fd);color:var(--brand);background:none;border:0;cursor:pointer;padding:6px 0;min-height:44px}
+.mark i{width:22px;height:14px;position:relative;display:inline-block}
+.mark i::before,.mark i::after{content:"";position:absolute;top:0;width:14px;height:14px;border-radius:50%}
+.mark i::before{left:0;background:var(--coral)}
+.mark i::after{right:0;background:var(--plum);mix-blend-mode:multiply}
+.topbar .tb-r{font-size:13px;color:var(--muted)}
+
+/* ── HERO ── */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;color:#fff;isolation:isolate;
+  background:radial-gradient(120% 80% at 50% 0%,#3a1229 0%,var(--night) 60%);padding:max(28px,env(safe-area-inset-top)) 18px 40px}
+.mesh{position:absolute;inset:-20%;z-index:-2;filter:blur(60px) saturate(130%);opacity:.9}
+.mesh span{position:absolute;border-radius:50%;animation:drift 18s ease-in-out infinite alternate}
+.mesh span:nth-child(1){width:55vmax;height:55vmax;left:-10%;top:-5%;background:#8a1f4f}
+.mesh span:nth-child(2){width:45vmax;height:45vmax;right:-10%;top:10%;background:#ff6b5e;opacity:.55;animation-delay:-6s}
+.mesh span:nth-child(3){width:50vmax;height:50vmax;left:20%;bottom:-25%;background:#4b1d6b;opacity:.7;animation-delay:-12s}
+@keyframes drift{to{transform:translate3d(6%,8%,0) scale(1.12)}}
+.grain{position:absolute;inset:0;z-index:-1;opacity:.12;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.stage{position:relative;width:min(460px,100%);height:clamp(170px,42vw,220px);margin:0 auto -34px;z-index:-1;perspective:800px;pointer-events:none}
+.orb{position:absolute;top:10px;width:clamp(112px,32vw,150px);height:clamp(112px,32vw,150px);border-radius:50%;will-change:transform}
+.orb.a{left:12%;background:radial-gradient(circle at 32% 28%,#fff 0 4%,#ffd0c2 9%,#ff7a6b 32%,#c23a55 62%,#5c1230 100%);
+  box-shadow:inset -18px -22px 40px rgba(60,0,30,.55),inset 10px 10px 30px rgba(255,255,255,.25),0 40px 60px -20px rgba(255,90,100,.55);animation:near-a 7s ease-in-out infinite alternate}
+.orb.b{right:12%;background:radial-gradient(circle at 32% 28%,#fff 0 4%,#e9c6ff 9%,#b5539a 32%,#6e1f55 62%,#2a0820 100%);
+  box-shadow:inset -18px -22px 40px rgba(20,0,20,.6),inset 10px 10px 30px rgba(255,255,255,.2),0 40px 60px -20px rgba(160,60,140,.5);animation:near-b 7s ease-in-out infinite alternate}
+.orb.a::after,.orb.b::after{content:"";position:absolute;left:10%;right:10%;bottom:-70px;height:26px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(10px)}
+.spark{position:absolute;left:50%;top:38%;width:90px;height:90px;margin-left:-45px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,200,.95),rgba(255,140,120,.35) 35%,transparent 70%);
+  animation:spark 7s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes near-a{0%{transform:translate3d(-30px,0,0) rotateY(-12deg)}100%{transform:translate3d(38px,-10px,40px) rotateY(10deg)}}
+@keyframes near-b{0%{transform:translate3d(30px,10px,0) rotateY(12deg)}100%{transform:translate3d(-38px,-4px,40px) rotateY(-10deg)}}
+@keyframes spark{0%{opacity:.15;transform:scale(.6)}100%{opacity:1;transform:scale(1.25)}}
+.hero-in{width:100%;max-width:560px;text-align:center}
+.logo{font:800 clamp(64px,18vw,104px)/.9 var(--fd);letter-spacing:.04em;margin:0;
+  background:linear-gradient(180deg,#fff 20%,#ffc2b6 70%,#ff8e7f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 30px rgba(255,120,110,.35))}
+.hero h2{font-size:clamp(28px,7.2vw,44px);margin:14px 0 8px;color:#fff}
+.hero h2 em{font-style:italic;font-weight:600;color:var(--gold)}
+.tag{color:rgba(255,236,240,.85);font-size:17px;margin:0 auto 18px;max-width:30em}
+.counter{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 16px 8px 10px;border-radius:999px;font-size:15px;color:#fff;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.counter::before{content:"";width:10px;height:10px;border-radius:50%;background:#5ef0a0;box-shadow:0 0 0 4px rgba(94,240,160,.25);animation:pulse 2s infinite}
+.counter b{font:800 20px/1 var(--fd);color:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(94,240,160,0)}}
+.glass{text-align:left;padding:18px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 30px 60px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25);transform-style:preserve-3d;transition:transform .3s}
+.glass label{display:block;font-size:14px;color:rgba(255,236,240,.85);margin-bottom:6px}
+.glass input{width:100%;min-height:50px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(10,0,6,.35);color:#fff;font-size:16px;margin-bottom:12px}
+.glass input::placeholder{color:rgba(255,236,240,.55)}
+.glass .btn.sec{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);margin-top:10px}
+.scrollcue{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin-top:22px;color:rgba(255,236,240,.7);font-size:13px;text-decoration:none}
+.scrollcue::after{content:"";width:22px;height:34px;border:2px solid rgba(255,255,255,.4);border-radius:14px;background:radial-gradient(circle at 50% 30%,#fff 0 3px,transparent 4px);animation:cue 1.8s infinite}
+@keyframes cue{50%{background-position:0 8px}}
+
+/* ── Bandas de portada ── */
+.band{padding:clamp(44px,8vw,80px) 0}
+.band.alt{background:var(--bg2)}
+.band h2{margin-bottom:6px}
+.steps{display:grid;gap:14px;margin-top:22px;counter-reset:s}
+.step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.ico{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--coral),var(--plum));box-shadow:0 10px 20px -8px rgba(194,58,85,.6)}
+.ico svg{width:26px;height:26px}
+.step h3{font-size:19px;margin:2px 0 2px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+.scale3{margin-top:24px}
+.scalebar{height:16px;border-radius:99px;background:linear-gradient(90deg,var(--red) 0 50%,var(--amber) 50% 75%,var(--green) 75%);box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+.scalenums{display:flex;justify-content:space-between;font:700 14px var(--fb);color:var(--muted);margin:6px 2px 16px}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.zone{border-radius:16px;padding:14px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);box-shadow:var(--shadow)}
+.zone b{display:block;font:800 22px/1.1 var(--fd);color:var(--c)}
+.zone span{font-size:14px;color:var(--muted)}
+@media(max-width:520px){.zones{grid-template-columns:1fr}.zone{display:flex;gap:12px;align-items:baseline}.zone b{min-width:76px}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
+.f{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);transform-style:preserve-3d;transition:transform .3s}
+.f::before{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--coral) 30%,transparent),transparent 70%)}
+.f .n{font:800 clamp(36px,9vw,48px)/1 var(--fd);background:linear-gradient(135deg,var(--coral),var(--brand));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+.f .t{font-size:15px}
+.f a{display:inline-block;margin-top:8px;font-size:13px;font-weight:700}
+.hist div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
+.hist div:last-child{border-bottom:0}
+.foot{text-align:center;padding:34px 18px 50px;color:var(--muted);font-size:14px}
+.foot .btn{max-width:420px;margin:0 auto 18px}
+
+/* ── Pantallas de la app ── */
+.app{padding-top:18px;padding-bottom:60px}
+body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-mix(in srgb,var(--rose) 22%,transparent),transparent 70%),radial-gradient(70% 40% at 0% 100%,color-mix(in srgb,var(--coral) 12%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+
+/* Cuestionario */
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:700}
+#quiz .progress{height:10px}
+.qcard{padding:26px 22px}
+.area{display:inline-block;font-size:13px;font-weight:800;color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);padding:4px 12px;border-radius:99px}
+.q{font:600 clamp(22px,5.6vw,28px)/1.25 var(--fd);margin:14px 0 20px;text-wrap:pretty}
+.q.enter,#opts.enter .opt{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+#opts.enter .opt:nth-child(2){animation-delay:.04s}#opts.enter .opt:nth-child(3){animation-delay:.08s}#opts.enter .opt:nth-child(4){animation-delay:.12s}#opts.enter .opt:nth-child(5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:58px;padding:14px 16px;margin:10px 0;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;
+  box-shadow:0 2px 0 var(--line);transition:transform .15s,border-color .15s,background .15s,box-shadow .15s}
+.opt::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);transition:all .15s}
+.opt:hover{border-color:var(--brand2);transform:translateY(-1px)}
+.opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card));transform:scale(1.015);box-shadow:0 10px 24px -12px rgba(122,46,74,.6)}
+.opt.sel::before{border-color:var(--brand);background:radial-gradient(circle,var(--brand) 0 5px,transparent 6px)}
+
+/* Resultado */
+.score{text-align:center;color:#fff;border:0;overflow:hidden;position:relative;isolation:isolate;
+  background:radial-gradient(120% 90% at 50% 0%,#4a1532,var(--night) 70%)}
+.score::before{content:"";position:absolute;inset:-30%;z-index:-1;background:radial-gradient(40% 40% at 25% 20%,rgba(255,110,100,.45),transparent 70%),radial-gradient(40% 40% at 80% 30%,rgba(160,70,170,.45),transparent 70%);filter:blur(30px)}
+.score #rWho{color:rgba(255,236,240,.8)}
+.gauge{position:relative;width:min(300px,82vw);margin:8px auto 0}
+.gauge svg{width:100%;height:auto;display:block;overflow:visible}
+.gauge .trk{fill:none;stroke-width:16;stroke-linecap:round;opacity:.28}
+.gauge .fill{fill:none;stroke-width:16;stroke-linecap:round;stroke-dasharray:282.74;stroke-dashoffset:282.74;filter:drop-shadow(0 0 10px currentColor)}
+.gauge .ticks text{fill:rgba(255,236,240,.75);font:700 11px var(--fb)}
+.big{position:absolute;left:0;right:0;bottom:2px;font:800 clamp(56px,16vw,76px)/1 var(--fd);margin:0;color:#fff}
+.big small{font-size:.32em;color:rgba(255,236,240,.7);font-weight:600}
+.verdict{display:inline-block;padding:10px 22px;border-radius:999px;color:#fff;font-weight:800;font-size:18px;margin:14px 0 4px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+.bar{display:none}
+.scale{display:none}
+#rText{text-align:left;margin-top:16px;color:rgba(255,240,244,.92)}
+.alert{display:block;position:relative;padding-left:52px!important;border:1px solid color-mix(in srgb,var(--red) 35%,transparent);background:color-mix(in srgb,var(--red) 8%,var(--card));padding:14px 16px;border-radius:16px;margin:12px 0;box-shadow:var(--shadow)}
+.alert::before{content:"!";position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center}
+.breakdown>div{margin:14px 0}
+.breakdown .lbl{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.breakdown .progress{height:12px}
+.breakdown .progress div{animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.breakdown>div:nth-child(2) .progress div{animation-delay:.1s}.breakdown>div:nth-child(3) .progress div{animation-delay:.2s}.breakdown>div:nth-child(4) .progress div{animation-delay:.3s}.breakdown>div:nth-child(5) .progress div{animation-delay:.4s}
+@keyframes grow{from{transform:scaleX(0)}}
+.tip{border-left:4px solid var(--brand);padding:6px 12px;margin:12px 0}
+.plan{border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;background:var(--bg)}
+.plan .ph{display:flex;align-items:center;gap:12px}
+.plan .pn{flex:none;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,var(--coral),var(--red));color:#fff;display:grid;place-items:center;font-weight:800}
+.plan .ph b{font:700 18px/1.2 var(--fd)}
+.plan .ps{margin-left:auto;font-size:14px;color:var(--muted);white-space:nowrap;font-weight:700}
+.subs{margin:10px 0 2px}
+.sub{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin:8px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;min-height:56px;
+  box-shadow:0 1px 0 var(--line);transition:transform .15s,box-shadow .15s,border-color .15s}
+.sub:hover{transform:translateY(-2px);border-color:var(--brand2);box-shadow:0 12px 24px -14px rgba(122,46,74,.6)}
+.sub .ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff}
+.sub.done .ck{background:var(--green);border-color:var(--green)}
+.sub .st{flex:1}
+.sub .st small{display:block;color:var(--muted);font-size:14px;font-weight:400;line-height:1.35;margin-top:2px}
+.sub .ar{color:var(--brand);font-size:22px}
+
+/* Ruta de trabajo */
+.bhead{color:#fff;border:0;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,var(--plum),#3b0f27)}
+.bhead::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;z-index:-1;background:radial-gradient(circle at 35% 30%,#ffb3a6,#ff7a6b 35%,transparent 70%);opacity:.6}
+.bhead p,.bhead .small{color:rgba(255,236,240,.88)}
+.bhead .progress{background:rgba(255,255,255,.18)}
+.acard h2{display:flex;align-items:center;gap:12px;font-size:21px;flex-wrap:wrap}
+.acard .ahead{display:flex;align-items:center;gap:14px}
+.ring{flex:none;width:52px;height:52px;position:relative}
+.ring svg{width:52px;height:52px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .rt{stroke:var(--line)}.ring .rf{stroke:url(#rg);stroke-linecap:round;transition:stroke-dashoffset .8s}
+.ring .ri{position:absolute;inset:0;display:grid;place-items:center;color:var(--brand)}
+.ring .ri svg{width:22px;height:22px;transform:none}
+.rec{display:inline-block;font:800 12px var(--fb);color:#fff;background:linear-gradient(135deg,var(--coral),var(--red));border-radius:999px;padding:4px 10px}
+
+/* Lección */
+.link{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--brand);font-size:16px;font-weight:800;padding:10px 0;cursor:pointer;min-height:44px}
+.lesson{padding:0;overflow:hidden}
+.lhead{overflow:hidden;padding:28px 22px 22px;color:#fff;position:relative;isolation:isolate;background:linear-gradient(150deg,#5a1a3a,var(--night))}
+.lhead::after{content:"";position:absolute;right:-50px;bottom:-80px;width:220px;height:220px;border-radius:50%;z-index:-1;background:radial-gradient(circle at 35% 30%,#ffc2b6,#ff7a6b 40%,transparent 72%);opacity:.55}
+.lhead .area{background:rgba(255,255,255,.14);color:#fff}
+.lesson h2{font-size:clamp(30px,8vw,42px);margin:12px 0 8px}
+.lesson .lead{font-size:18px;color:rgba(255,236,240,.88);margin:0}
+.lbody{padding:6px 22px 22px;font-size:17px}
+.lbody h3{display:flex;align-items:center;gap:10px;font-size:20px;margin:26px 0 8px;color:var(--brand)}
+.lbody h3 i{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.lbody h3 i svg{width:20px;height:20px}
+.lbody ul{padding-left:22px}
+.lbody li{margin:8px 0}
+.lbody ul li::marker{color:var(--coral)}
+.timeline{list-style:none;padding:0;margin:8px 0;counter-reset:t}
+.timeline li{position:relative;padding:2px 0 16px 50px;margin:0;counter-increment:t}
+.timeline li::before{content:counter(t);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--coral),var(--plum))}
+.timeline li:not(:last-child)::after{content:"";position:absolute;left:16px;top:36px;bottom:2px;width:2px;background:linear-gradient(var(--coral),var(--line))}
+.qs li{background:var(--bg2);border-radius:14px;padding:12px 14px;list-style:none;margin:8px 0 8px -22px;font-family:var(--fd);font-style:italic;font-size:18px}
+.help{display:flex;gap:12px;align-items:flex-start;border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);background:color-mix(in srgb,var(--amber) 10%,var(--card));padding:14px 16px;border-radius:16px;margin-top:22px}
+.lbody .note{margin-top:20px}
+#leccion .row{position:sticky;bottom:0;margin:0 -18px;padding:12px 18px max(12px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+#leccion #lDone.on{background:var(--green);color:#fff;box-shadow:none}
+
+/* Reveal al hacer scroll */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.view-enter{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+
+@media(min-width:900px){
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .step{flex-direction:column}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+  .gauge .fill{stroke-dashoffset:var(--off,282.74)}
+}
 </style>
 </head>
-<body>
-<main>
-  <header>
-    <h1 class="logo">KFV</h1>
-    <p class="tag">Antes de empezar una relación, mírala con claridad.</p>
-    <p class="counter hidden" id="counter"><b id="cnum">0</b> <span id="clbl">personas ya hicieron el test</span></p>
-  </header>
+<body data-view="home">
 
-  <!-- INICIO -->
-  <section id="home">
-    <div class="card">
-      <h2>¿Para qué sirve KFV?</h2>
-      <p>Muchas relaciones terminan en divorcio o infidelidad por señales que estaban ahí desde el principio. KFV te hace <b>21 preguntas</b> sobre ti y sobre la persona con la que piensas iniciar una relación, y te da una <b>nota de 0 a 20</b>.</p>
-      <ul>
-        <li><b>Menos de 10:</b> no se recomienda iniciar la relación por ahora.</li>
-        <li><b>De 10 a 15:</b> puedes intentarlo, pero con precaución: hay puntos que trabajar.</li>
-        <li><b>Más de 15:</b> se recomienda iniciar la relación.</li>
-      </ul>
-      <p class="small">Responde con honestidad: tus respuestas no se envían a nadie. Solo se cuenta, de forma anónima, la nota final (sin nombres) para saber cuántas personas usan KFV.</p>
+<header class="topbar">
+  <button class="mark" id="goHome" aria-label="Ir al inicio"><i aria-hidden="true"></i>KFV</button>
+  <span class="tb-r" id="tbInfo"></span>
+</header>
+
+<!-- INICIO -->
+<section id="home">
+  <div class="hero">
+    <div class="mesh" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="hero-in">
+      <div class="stage" aria-hidden="true" id="stage">
+        <div class="orb a"></div><div class="spark"></div><div class="orb b"></div>
+      </div>
+      <h1 class="logo">KFV</h1>
+      <h2>Antes de entregar tu corazón, <em>míralo con claridad.</em></h2>
+      <p class="tag">21 preguntas honestas. Una nota de 0 a 20. Y una ruta para trabajar lo que haga falta antes de empezar.</p>
+      <p class="counter hidden" id="counter"><b id="cnum">0</b> <span id="clbl">personas ya hicieron el test</span></p>
+      <div class="glass" data-tilt>
+        <label for="who">¿Con quién lo vas a evaluar? (opcional)</label>
+        <input id="who" type="text" placeholder="Nombre o apodo: Ana, Carlos..." maxlength="30">
+        <button class="btn" id="start">Empezar el test</button>
+        <button class="btn sec" id="openBiblio">Ver la ruta de trabajo</button>
+      </div>
+      <a class="scrollcue" href="#como">Cómo funciona</a>
     </div>
-    <div class="card facts" id="datos">
-      <h2>Lo que dicen los datos</h2>
+  </div>
+
+  <div class="band" id="como">
+    <div class="wrap rv">
+      <div class="eyebrow">Cómo funciona</div>
+      <h2>Tres pasos para decidir con la cabeza y el corazón</h2>
+      <div class="steps">
+        <div class="step"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
+          <div><h3>Responde con honestidad</h3><p>21 preguntas sobre ti y sobre esa persona, en 5 áreas que predicen si una relación dura.</p></div></div>
+        <div class="step"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0-8-8"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="1.5"/></svg></div>
+          <div><h3>Recibe tu nota</h3><p>Una nota de 0 a 20, tu resultado por área y las señales de alerta que no conviene ignorar.</p></div></div>
+        <div class="step"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+          <div><h3>Trabaja lo que falta</h3><p>Una ruta con 20 subtemas de consejería pre-relación, ejercicios y preguntas para conversar.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band alt">
+    <div class="wrap rv">
+      <div class="eyebrow">Tu nota</div>
+      <h2>¿Qué significa tu resultado?</h2>
+      <div class="scale3">
+        <div class="scalebar" aria-hidden="true"></div>
+        <div class="scalenums" aria-hidden="true"><span>0</span><span>10</span><span>15</span><span>20</span></div>
+        <div class="zones">
+          <div class="zone" style="--c:var(--red)"><b>0 – 9.9</b><span>No se recomienda iniciar la relación por ahora.</span></div>
+          <div class="zone" style="--c:var(--amber)"><b>10 – 15</b><span>Puedes intentarlo, con precaución: hay puntos que trabajar.</span></div>
+          <div class="zone" style="--c:var(--green)"><b>15.1 – 20</b><span>Se recomienda iniciar la relación.</span></div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:18px">Responde con honestidad: tus respuestas no se envían a nadie. Solo se cuenta, de forma anónima, la nota final (sin nombres) para saber cuántas personas usan KFV.</p>
+    </div>
+  </div>
+
+  <div class="band" id="datos">
+    <div class="wrap rv">
+      <div class="eyebrow">Lo que dicen los datos</div>
+      <h2>Las rupturas casi siempre avisan</h2>
       <p class="small">Cifras reales con su fuente. Cada una está conectada con un área del test.</p>
-      <div class="f"><div class="n">10 136</div><div class="t">divorcios se inscribieron en el Perú en 2025, un 13,5&nbsp;% más que los 8 932 de 2024.<br><a href="https://gestion.pe/peru/divorcios-en-el-peru-aumentaron-13-el-2025-se-registraron-10136-casos-noticia/" target="_blank" rel="noopener">Sunarp, vía Gestión</a></div></div>
-      <div class="f"><div class="n">9 342</div><div class="t">divorcios frente a 22 810 matrimonios en Lima Metropolitana en 2024. Los matrimonios disueltos ese año duraron 15 años en promedio.<br><a href="https://gestion.pe/peru/amor-y-ruptura-en-cifras-el-distrito-que-encabeza-matrimonios-y-divorcios-en-lima-noticia/" target="_blank" rel="noopener">INEI con datos de Reniec, vía Gestión</a></div></div>
-      <div class="f"><div class="n">75&nbsp;%</div><div class="t">de los divorciados de un estudio de 2013 señaló la <b>falta de compromiso</b> como causa principal; en el 94&nbsp;% de las parejas al menos uno lo mencionó. <i>Área: Valores y proyecto de vida.</i><br><a href="https://www.today.com/health/causes-of-divorce-rcna103666" target="_blank" rel="noopener">Couple and Family Psychology (2013), vía TODAY</a></div></div>
-      <div class="f"><div class="n">Top 3</div><div class="t">causas de divorcio más citadas: falta de compromiso, <b>infidelidad</b> y <b>demasiados conflictos y discusiones</b>. <i>Áreas: Confianza y Comunicación.</i><br><a href="https://www.psychologytoday.com/za/blog/better-divorce/202105/the-3-most-common-preventable-reasons-people-divorce" target="_blank" rel="noopener">Psychology Today</a></div></div>
-      <div class="f"><div class="n">93,6&nbsp;%</div><div class="t">de acierto tuvo un estudio de 1992 del psicólogo John Gottman al predecir qué parejas se divorciarían. Gottman considera el <b>desprecio</b> el principal predictor de divorcio. <i>Por eso en KFV es una alerta roja.</i><br><a href="https://gottman.com/?p=109" target="_blank" rel="noopener">The Gottman Institute</a> · <a href="https://www.gottman.com/blog/the-four-horsemen-contempt/" target="_blank" rel="noopener">sobre el desprecio</a></div></div>
-      <div class="f"><div class="n">✓</div><div class="t">Se ha demostrado que la <b>consejería prematrimonial</b> reduce la probabilidad de divorciarse en el futuro.<br><a href="https://www.psychologytoday.com/za/blog/better-divorce/202105/the-3-most-common-preventable-reasons-people-divorce" target="_blank" rel="noopener">Psychology Today</a></div></div>
+      <div class="facts">
+        <div class="f" data-tilt><div class="n">10 136</div><div class="t">divorcios se inscribieron en el Perú en 2025, un 13,5&nbsp;% más que los 8 932 de 2024.<br><a href="https://gestion.pe/peru/divorcios-en-el-peru-aumentaron-13-el-2025-se-registraron-10136-casos-noticia/" target="_blank" rel="noopener">Sunarp, vía Gestión</a></div></div>
+        <div class="f" data-tilt><div class="n">9 342</div><div class="t">divorcios frente a 22 810 matrimonios en Lima Metropolitana en 2024. Los matrimonios disueltos ese año duraron 15 años en promedio.<br><a href="https://gestion.pe/peru/amor-y-ruptura-en-cifras-el-distrito-que-encabeza-matrimonios-y-divorcios-en-lima-noticia/" target="_blank" rel="noopener">INEI con datos de Reniec, vía Gestión</a></div></div>
+        <div class="f" data-tilt><div class="n">75&nbsp;%</div><div class="t">de los divorciados de un estudio de 2013 señaló la <b>falta de compromiso</b> como causa principal; en el 94&nbsp;% de las parejas al menos uno lo mencionó. <i>Área: Valores y proyecto de vida.</i><br><a href="https://www.today.com/health/causes-of-divorce-rcna103666" target="_blank" rel="noopener">Couple and Family Psychology (2013), vía TODAY</a></div></div>
+        <div class="f" data-tilt><div class="n">Top 3</div><div class="t">causas de divorcio más citadas: falta de compromiso, <b>infidelidad</b> y <b>demasiados conflictos y discusiones</b>. <i>Áreas: Confianza y Comunicación.</i><br><a href="https://www.psychologytoday.com/za/blog/better-divorce/202105/the-3-most-common-preventable-reasons-people-divorce" target="_blank" rel="noopener">Psychology Today</a></div></div>
+        <div class="f" data-tilt><div class="n">93,6&nbsp;%</div><div class="t">de acierto tuvo un estudio de 1992 del psicólogo John Gottman al predecir qué parejas se divorciarían. Gottman considera el <b>desprecio</b> el principal predictor de divorcio. <i>Por eso en KFV es una alerta roja.</i><br><a href="https://gottman.com/?p=109" target="_blank" rel="noopener">The Gottman Institute</a> · <a href="https://www.gottman.com/blog/the-four-horsemen-contempt/" target="_blank" rel="noopener">sobre el desprecio</a></div></div>
+        <div class="f" data-tilt><div class="n">✓</div><div class="t">Se ha demostrado que la <b>consejería prematrimonial</b> reduce la probabilidad de divorciarse en el futuro.<br><a href="https://www.psychologytoday.com/za/blog/better-divorce/202105/the-3-most-common-preventable-reasons-people-divorce" target="_blank" rel="noopener">Psychology Today</a></div></div>
+      </div>
     </div>
-    <div class="card">
-      <label for="who" class="small">Nombre o apodo de la persona (opcional)</label>
-      <input id="who" type="text" placeholder="Ej.: Ana, Carlos..." maxlength="30">
-      <div style="height:14px"></div>
-      <button class="btn" id="start">Empezar el cuestionario</button>
-      <div style="height:10px"></div>
-      <button class="btn sec" id="openBiblio">Ver la ruta de trabajo (20 subtemas)</button>
-    </div>
+  </div>
+
+  <div class="wrap">
     <div class="card hidden" id="histCard">
-      <h2>Tus resultados anteriores</h2>
+      <h2 style="font-size:24px">Tus resultados anteriores</h2>
       <div class="hist" id="hist"></div>
     </div>
-    <p class="small" style="text-align:center">KFV es una guía de reflexión. No predice el futuro ni reemplaza la consejería de pareja o psicológica.</p>
-  </section>
+  </div>
+  <div class="foot">
+    <button class="btn" id="start2" type="button">Hacer el test ahora</button>
+    KFV es una guía de reflexión. No predice el futuro ni reemplaza la consejería de pareja o psicológica.
+  </div>
+</section>
 
+<main class="wrap app">
   <!-- CUESTIONARIO -->
   <section id="quiz" class="hidden">
     <div class="meta"><span id="count"></span><span id="pct"></span></div>
     <div class="progress"><div id="prog"></div></div>
-    <div class="card">
+    <div class="card qcard">
       <div class="area" id="area"></div>
       <div class="q" id="qtext"></div>
       <div id="opts"></div>
@@ -148,19 +375,28 @@
   <section id="result" class="hidden">
     <div class="card score">
       <div class="small" id="rWho"></div>
-      <div class="big" id="rScore"></div>
+      <div class="gauge">
+        <svg viewBox="0 0 220 130" aria-hidden="true">
+          <path class="trk" d="M20 110 A90 90 0 0 1 110 20" stroke="var(--red)"/>
+          <path class="trk" d="M110 20 A90 90 0 0 1 173.64 46.36" stroke="var(--amber)"/>
+          <path class="trk" d="M173.64 46.36 A90 90 0 0 1 200 110" stroke="var(--green)"/>
+          <path class="fill" id="gFill" d="M20 110 A90 90 0 0 1 200 110"/>
+          <g class="ticks"><text x="12" y="128">0</text><text x="104" y="12">10</text><text x="178" y="38">15</text><text x="196" y="128">20</text></g>
+        </svg>
+        <div class="big" id="rScore"></div>
+      </div>
       <div class="verdict" id="rVerdict"></div>
       <div class="bar"><i id="rMark"></i></div>
       <div class="scale"><span>0</span><span>10</span><span>15</span><span>20</span></div>
-      <p id="rText" style="text-align:left;margin-top:14px"></p>
+      <p id="rText"></p>
     </div>
     <div id="rAlerts"></div>
     <div class="card">
-      <h2>Tu nota por áreas</h2>
+      <h2 style="font-size:24px">Tu nota por áreas</h2>
       <div class="breakdown" id="rBreak"></div>
     </div>
     <div class="card">
-      <h2 id="rTipsTitle">Qué trabajar primero</h2>
+      <h2 id="rTipsTitle" style="font-size:24px">Qué trabajar primero</h2>
       <div id="rTips"></div>
     </div>
     <button class="btn sec" id="rBiblio" style="margin-bottom:12px">Ver toda la ruta de trabajo</button>
@@ -169,9 +405,10 @@
       <button class="btn" id="again">Volver al inicio</button>
     </div>
   </section>
+
   <!-- RUTA DE TRABAJO -->
   <section id="biblio" class="hidden">
-    <div class="card">
+    <div class="card bhead">
       <h2>Ruta de trabajo</h2>
       <p>20 subtemas de consejería pre-relación, organizados en las 5 áreas del test. Cada uno explica por qué importa, qué señales observar, un ejercicio práctico y preguntas para conversar en pareja.</p>
       <div class="progress"><div id="bProg"></div></div>
@@ -191,9 +428,27 @@
     </div>
   </section>
 </main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a6b"/><stop offset="1" stop-color="#7a2e4a"/></linearGradient></defs></svg>
 
 <script src="lecciones.js"></script>
 <script>
+// Íconos SVG (presentación)
+const SV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  yo: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>'),
+  conoc: SV('<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 14c3 0 6 2 6 5"/>'),
+  com: SV('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/>'),
+  val: SV('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+  conf: SV('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>')
+};
+const SICON = {
+  why: SV('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'),
+  eye: SV('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  ex: SV('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+  chat: SV('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  help: SV('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/>')
+};
+
 // Opciones estándar (de acuerdo / en desacuerdo)
 const AGREE = ["Totalmente en desacuerdo","En desacuerdo","Ni de acuerdo ni en desacuerdo","De acuerdo","Totalmente de acuerdo"];
 
@@ -400,8 +655,10 @@ function renderBiblio(){
   const order = [...AREAS].sort((x,y)=>(rec.includes(y.id)?1:0)-(rec.includes(x.id)?1:0));
   $("bList").innerHTML = order.map(a=>{
     const ls = L.filter(l=>l.area===a.id), n = ls.filter(l=>done.includes(l.id)).length;
-    return `<div class="card"><h2>${a.name}${rec.includes(a.id)?'<span class="rec">Recomendado para ti</span>':""}</h2>
-      <p class="small">${n} de ${ls.length} trabajados</p><div class="subs">${ls.map(l=>subBtn(l,done)).join("")}</div></div>`;
+    const C = 2*Math.PI*22, off = C*(1-(ls.length? n/ls.length : 0));
+    return `<div class="card acard"><div class="ahead"><div class="ring"><svg viewBox="0 0 52 52"><circle class="rt" cx="26" cy="26" r="22"/><circle class="rf" cx="26" cy="26" r="22" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><span class="ri">${ICON[a.id]||""}</span></div>
+      <div><h2>${a.name}${rec.includes(a.id)?'<span class="rec">Recomendado para ti</span>':""}</h2>
+      <p class="small" style="margin:2px 0 0">${n} de ${ls.length} trabajados</p></div></div><div class="subs">${ls.map(l=>subBtn(l,done)).join("")}</div></div>`;
   }).join("");
   const n = L.filter(l=>done.includes(l.id)).length;
   $("bProg").style.width = (L.length? n/L.length*100 : 0) + "%";
@@ -412,13 +669,14 @@ function openLesson(id){
   if(view!=="leccion") lessonReturn = view;
   curLesson = l;
   const a = AREAS.find(x=>x.id===l.area);
-  $("lBody").innerHTML = `<div class="area">${a.name}</div><h2>${l.titulo}</h2><p class="lead">${l.resumen}</p>
-    <h3>Por qué importa</h3>${l.porque.map(p=>`<p>${p}</p>`).join("")}
-    <h3>Señales a observar</h3><ul>${l.senales.map(x=>`<li>${x}</li>`).join("")}</ul>
-    <h3>Ejercicio práctico</h3><ol>${l.ejercicio.map(x=>`<li>${x}</li>`).join("")}</ol>
-    <h3>Preguntas para conversar</h3><ul>${l.preguntas.map(x=>`<li>${x}</li>`).join("")}</ul>
-    ${l.ayuda?`<div class="help"><b>Cuándo pedir ayuda:</b> ${l.ayuda}</div>`:""}
-    <p class="small" style="margin-top:18px">Contenido de orientación basado en investigación sobre parejas. No reemplaza la consejería profesional.</p>`;
+  $("lBody").innerHTML = `<header class="lhead"><div class="area">${a.name}</div><h2>${l.titulo}</h2><p class="lead">${l.resumen}</p></header>
+    <div class="lbody">
+    <h3><i>${SICON.why}</i>Por qué importa</h3>${l.porque.map(p=>`<p>${p}</p>`).join("")}
+    <h3><i>${SICON.eye}</i>Señales a observar</h3><ul>${l.senales.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <h3><i>${SICON.ex}</i>Ejercicio práctico</h3><ol class="timeline">${l.ejercicio.map(x=>`<li>${x}</li>`).join("")}</ol>
+    <h3><i>${SICON.chat}</i>Preguntas para conversar</h3><ul class="qs">${l.preguntas.map(x=>`<li>${x}</li>`).join("")}</ul>
+    ${l.ayuda?`<div class="help"><span>${SICON.help}</span><div><b>Cuándo pedir ayuda:</b> ${l.ayuda}</div></div>`:""}
+    <p class="small note">Contenido de orientación basado en investigación sobre parejas. No reemplaza la consejería profesional.</p></div>`;
   updDone();
   const same = L.filter(x=>x.area===l.area), i = same.indexOf(l);
   const nx = same[i+1];
@@ -429,6 +687,7 @@ function openLesson(id){
 function updDone(){
   const d = getDone().includes(curLesson.id);
   $("lDone").textContent = d ? "✓ Trabajado" : "Marcar como trabajado";
+  $("lDone").classList.toggle("on", d);
 }
 document.addEventListener("click", e=>{
   const b = e.target.closest(".sub[data-l]"); if(b) openLesson(b.dataset.l);
@@ -457,6 +716,81 @@ $("bBack").onclick = ()=>{ if(biblioReturn==="result") refreshResultChecks(); el
 
 loadHist();
 if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const VIEWS = ["home","quiz","result","biblio","leccion"];
+const INFO = {quiz:"Test", result:"Tu resultado", biblio:"Ruta de trabajo", leccion:"Lección"};
+
+// Vista activa → body[data-view]
+function syncView(){
+  const v = VIEWS.find(id => !$(id).classList.contains("hidden")) || "home";
+  if(document.body.dataset.view !== v){
+    document.body.dataset.view = v;
+    $("tbInfo").textContent = INFO[v] || "";
+    const sec = $(v); if(v!=="home"){ sec.classList.remove("view-enter"); void sec.offsetWidth; sec.classList.add("view-enter"); }
+    if(v === "result") reveal();
+  }
+}
+const mo = new MutationObserver(syncView);
+VIEWS.forEach(id => mo.observe($(id), {attributes:true, attributeFilter:["class"]}));
+
+// Transición entre preguntas
+const qo = new MutationObserver(()=>{
+  [$("qtext"), $("opts")].forEach(el=>{ el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); });
+});
+qo.observe($("qtext"), {childList:true, characterData:true, subtree:true});
+$("qtext").classList.add("q");
+
+// Revelación del resultado: medidor + conteo
+function reveal(){
+  const last = window._last; if(!last) return;
+  const s = Number(last.score) || 0, f = Math.max(0, Math.min(1, s/20));
+  const color = $("rVerdict").style.background || "var(--brand)";
+  const fill = $("gFill"); const L = 282.74;
+  fill.style.stroke = color; fill.style.color = color;
+  fill.style.setProperty("--off", L*(1-f));
+  const fmt = v => v.toFixed(1).replace(".0","");
+  const finalHTML = `${fmt(s)}<small>/20</small>`;
+  if(RM){ fill.style.strokeDashoffset = L*(1-f); $("rScore").innerHTML = finalHTML; return; }
+  fill.style.transition = "none"; fill.style.strokeDashoffset = L; void fill.getBoundingClientRect();
+  fill.style.transition = "stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"; fill.style.strokeDashoffset = L*(1-f);
+  const t0 = performance.now(), dur = 1400;
+  (function tick(t){
+    const k = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-k,3);
+    $("rScore").innerHTML = (k<1 ? `${fmt(Math.round(s*e*10)/10)}<small>/20</small>` : finalHTML);
+    if(k<1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+// Navegación extra
+$("goHome").addEventListener("click", ()=>$("again").click());
+$("start2").addEventListener("click", ()=>{ window.scrollTo(0,0); $("start").click(); });
+$("start").addEventListener("click", ()=>window.scrollTo(0,0));
+
+// Reveal de bandas al hacer scroll
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{threshold:.12}) : null;
+document.querySelectorAll(".rv").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+
+if(!RM){
+  // Parallax de los orbes (puntero y scroll)
+  const st = $("stage"); let px=0, py=0, sy=0, raf=0;
+  const apply = ()=>{ raf=0; st.style.transform = `translate3d(${px*18}px,${py*12 - sy*0.25}px,0) rotateX(${py*-6}deg) rotateY(${px*8}deg)`; };
+  addEventListener("pointermove", e=>{ if(document.body.dataset.view!=="home") return; px = e.clientX/innerWidth-.5; py = e.clientY/innerHeight-.5; if(!raf) raf=requestAnimationFrame(apply); }, {passive:true});
+  addEventListener("scroll", ()=>{ if(document.body.dataset.view!=="home") return; sy = Math.min(scrollY, 600); if(!raf) raf=requestAnimationFrame(apply); }, {passive:true});
+  // Inclinación 3D sutil en tarjetas (solo con mouse)
+  if(matchMedia("(pointer:fine)").matches){
+    document.querySelectorAll("[data-tilt]").forEach(el=>{
+      el.addEventListener("pointermove", e=>{ const r = el.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+        el.style.transform = `perspective(900px) rotateX(${-y*6}deg) rotateY(${x*8}deg) translateY(-2px)`; });
+      el.addEventListener("pointerleave", ()=>{ el.style.transform = ""; });
+    });
+  }
+}
+syncView();
+}
 </script>
 </body>
 </html>
