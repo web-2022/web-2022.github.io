@@ -5,6 +5,7 @@ window.KFV_GUIA = {
 
 /* ───── TU PREPARACIÓN PERSONAL ───── */
 "yo-soledad": {
+ quien:"tttt",
  meta:[
   "Puedes pasar un fin de semana sin pareja y sentirte tranquilo/a, no vacío/a.",
   "Tienes al menos dos actividades o amistades que te llenan y que no dependen de una relación.",
@@ -20,6 +21,7 @@ window.KFV_GUIA = {
  ]},
 
 "yo-duelo": {
+ quien:"tttt",
  meta:[
   "Puedes hablar de tu relación anterior con calma, sin rabia intensa ni nostalgia que te paralice.",
   "Ya no tienes contacto que te deje inquieto/a ni revisas sus redes.",
@@ -35,6 +37,7 @@ window.KFV_GUIA = {
  ]},
 
 "yo-estabilidad": {
+ quien:"tttt",
  meta:[
   "Conoces tus ingresos, gastos y deudas y tienes un plan para pagarlas.",
   "Estás ahorrando algo cada mes, aunque sea poco.",
@@ -50,6 +53,7 @@ window.KFV_GUIA = {
  ]},
 
 "yo-responsabilidad": {
+ quien:"tttt",
  meta:[
   "Puedes pedir perdón sin agregar \"pero\" ni justificarte.",
   "Cuando te critican, primero escuchas y reconoces lo que es cierto.",
@@ -66,6 +70,7 @@ window.KFV_GUIA = {
 
 /* ───── CONOCIMIENTO MUTUO ───── */
 "conoc-tiempo": {
+ quien:"rrtr",
  meta:[
   "Han pasado juntos al menos una situación difícil (estrés, enfermedad, problema) y sabes cómo reacciona.",
   "Conoces sus hábitos cotidianos, no solo su versión de las salidas.",
@@ -81,6 +86,7 @@ window.KFV_GUIA = {
  ]},
 
 "conoc-entorno": {
+ quien:"ooor",
  meta:[
   "Conoces a su familia y a sus amigos más cercanos, y ella/él a los tuyos.",
   "Sabes cómo se resolvían los conflictos en su casa.",
@@ -96,6 +102,7 @@ window.KFV_GUIA = {
  ]},
 
 "conoc-historia": {
+ quien:"oooo",
  meta:[
   "Sabes por qué terminaron sus relaciones anteriores y su versión es coherente.",
   "Escuchaste que reconoce su parte, no solo la culpa del otro.",
@@ -111,6 +118,7 @@ window.KFV_GUIA = {
  ]},
 
 "conoc-presion": {
+ quien:"trrt",
  meta:[
   "Puedes nombrar las presiones que sientes y separarlas de tu deseo real.",
   "Cada paso importante (formalizar, convivir, casarse) lo decidieron conversando, no \"se dio\".",
@@ -127,6 +135,7 @@ window.KFV_GUIA = {
 
 /* ───── COMUNICACIÓN Y CONFLICTOS ───── */
 "com-queja": {
+ quien:"rrrr",
  meta:[
   "Pueden plantear una molestia con la fórmula \"Me siento ___ cuando ___. Necesito ___\".",
   "Dejaron de usar \"tú siempre\" y \"tú nunca\".",
@@ -142,6 +151,7 @@ window.KFV_GUIA = {
  ]},
 
 "com-desprecio": {
+ quien:"oooo",
  meta:[
   "No hay burlas, insultos ni sarcasmo hiriente en el trato diario.",
   "Se dicen al menos una cosa que admiran o agradecen del otro cada día.",
@@ -157,6 +167,7 @@ window.KFV_GUIA = {
  ]},
 
 "com-pausa": {
+ quien:"rrrt",
  meta:[
   "Tienen una palabra acordada para pedir pausa.",
   "Hicieron al menos una pausa de 20 minutos y retomaron la conversación.",
@@ -172,6 +183,7 @@ window.KFV_GUIA = {
  ]},
 
 "com-reparar": {
+ quien:"rrrr",
  meta:[
   "Tienen una lista de gestos de reconciliación que funcionan para cada uno.",
   "Después de una pelea, alguien da el primer paso en menos de un día.",
@@ -188,6 +200,7 @@ window.KFV_GUIA = {
 
 /* ───── VALORES Y PROYECTO DE VIDA ───── */
 "val-hijos": {
+ quien:"rrrr",
  meta:[
   "Saben si ambos quieren hijos, cuántos y en qué plazo aproximado.",
   "Conversaron cómo los criarían (disciplina, educación, religión).",
@@ -203,6 +216,7 @@ window.KFV_GUIA = {
  ]},
 
 "val-dinero": {
+ quien:"rrrr",
  meta:[
   "Conocen los ingresos aproximados, las deudas y los ahorros del otro.",
   "Saben cómo se manejaba el dinero en la casa de cada uno.",
@@ -218,6 +232,7 @@ window.KFV_GUIA = {
  ]},
 
 "val-fe-familia": {
+ quien:"rrrr",
  meta:[
   "Conocen los temas no negociables de cada uno.",
   "Saben si sus planes de dónde vivir y cómo vivir son compatibles.",
@@ -233,6 +248,7 @@ window.KFV_GUIA = {
  ]},
 
 "val-expectativas": {
+ quien:"rttr",
  meta:[
   "Ambos quieren lo mismo de la relación (algo serio o no).",
   "Aceptas a la persona como es hoy, sin esperar que cambie lo importante.",
@@ -249,6 +265,7 @@ window.KFV_GUIA = {
 
 /* ───── CONFIANZA Y RESPETO ───── */
 "conf-coherencia": {
+ quien:"ooot",
  meta:[
   "La mayoría de las promesas pequeñas se cumplen.",
   "Es la misma persona en público y en privado.",
@@ -264,6 +281,7 @@ window.KFV_GUIA = {
  ]},
 
 "conf-control": {
+ quien:"oooo",
  meta:[
   "Te sientes libre de ver a tu familia y amigos sin dar explicaciones excesivas.",
   "Tu celular, tu ropa y tus decisiones son tuyos.",
@@ -279,6 +297,7 @@ window.KFV_GUIA = {
  ]},
 
 "conf-mentiras": {
+ quien:"ooot",
  meta:[
   "Separaste los hechos de las promesas sobre lo que pasó.",
   "Si deciden seguir, hay acuerdos claros de transparencia y un plazo para evaluar.",
@@ -294,6 +313,7 @@ window.KFV_GUIA = {
  ]},
 
 "conf-limites": {
+ quien:"toot",
  meta:[
   "Tienes claros al menos tres límites personales.",
   "Comunicaste uno con calma y sin pedir permiso.",

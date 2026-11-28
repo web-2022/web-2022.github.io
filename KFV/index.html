@@ -275,6 +275,17 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
 #leccion .row{position:sticky;bottom:0;margin:0 -18px;padding:12px 18px max(12px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 #leccion #lDone.on{background:var(--green);color:#fff;box-shadow:none}
 
+/* Señales de alerta agrupadas */
+.sg{margin:12px 0;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.sgh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.sgh b{font-size:15px;padding:3px 10px;border-radius:99px;color:#fff}
+.sgh span{font-size:14px;color:var(--muted)}
+.sg ul{margin:6px 0 0}
+.sg-t .sgh b{background:var(--plum)}
+.sg-o .sgh b{background:var(--red)}
+.sg-r .sgh b{background:var(--amber)}
+.lbody .sg-t li::marker{color:var(--plum)}.lbody .sg-o li::marker{color:var(--red)}.lbody .sg-r li::marker{color:var(--amber)}
+
 /* Guía de autoevaluación en lecciones */
 .goal{margin-top:6px;padding:4px 16px 14px;border-radius:18px;background:color-mix(in srgb,var(--coral) 8%,var(--card));border:1px solid color-mix(in srgb,var(--coral) 30%,var(--line))}
 .chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
@@ -776,6 +787,19 @@ function renderBiblio(){
 const G = window.KFV_GUIA || {};
 function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+const QUIEN = {
+  t:{t:"En ti", s:"para que lo trabajes", c:"sg-t"},
+  o:{t:"En la otra persona", s:"para que lo observes", c:"sg-o"},
+  r:{t:"En la relación", s:"para que lo conversen", c:"sg-r"}
+};
+function senalesHTML(l){
+  const q = (G[l.id] && G[l.id].quien) || "";
+  return ["t","o","r"].map(k=>{
+    const xs = l.senales.filter((_,i)=>(q[i]||"r")===k);
+    if(!xs.length) return "";
+    return `<div class="sg ${QUIEN[k].c}"><div class="sgh"><b>${QUIEN[k].t}</b><span>${QUIEN[k].s}</span></div><ul>${xs.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  }).join("");
+}
 function metaHTML(l){
   const g = G[l.id]; if(!g || !g.meta) return "";
   const st = lsGet("kfv_meta_"+l.id, []);
@@ -893,7 +917,9 @@ function openLesson(id){
     <div class="lbody">
     ${metaHTML(l)}
     <h3><i>${SICON.why}</i>Por qué importa</h3>${l.porque.map(p=>`<p>${p}</p>`).join("")}
-    <h3><i>${SICON.eye}</i>Señales a observar</h3><ul>${l.senales.map(x=>`<li>${x}</li>`).join("")}</ul>
+    <h3><i>${SICON.eye}</i>Señales de alerta</h3>
+    <p class="small">Si te reconoces en alguna, es un punto a trabajar, no una sentencia.</p>
+    ${senalesHTML(l)}
     <h3><i>${SICON.ex}</i>Ejercicio práctico</h3><ol class="timeline">${l.ejercicio.map(x=>`<li>${x}</li>`).join("")}</ol>
     <h3><i>${SICON.chat}</i>Preguntas para reflexionar y conversar</h3>
     <p class="small">Escribe tu respuesta (se guarda solo en este teléfono), compárala con los ejemplos y elige a cuál se parece más. KFV te dirá qué hacer.</p>
