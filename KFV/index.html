@@ -128,7 +128,7 @@ body[data-view=home] .topbar{display:none}
 .hero h2{font-size:clamp(28px,7.2vw,44px);margin:14px 0 8px;color:#fff}
 .hero h2 em{font-style:italic;font-weight:600;color:var(--gold)}
 .tag{color:rgba(255,236,240,.85);font-size:17px;margin:0 auto 18px;max-width:30em}
-.counter{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 16px 8px 10px;border-radius:999px;font-size:15px;color:#fff;
+.counter{display:none!important;align-items:center;gap:10px;margin:0 0 18px;padding:8px 16px 8px 10px;border-radius:999px;font-size:15px;color:#fff;
   background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .counter::before{content:"";width:10px;height:10px;border-radius:50%;background:#5ef0a0;box-shadow:0 0 0 4px rgba(94,240,160,.25);animation:pulse 2s infinite}
 .counter b{font:800 20px/1 var(--fd);color:#fff}
@@ -302,6 +302,19 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
 .evr{margin-top:10px;padding:12px 14px;border-radius:12px;font-size:16px}
 .evr.ok{background:color-mix(in srgb,var(--green) 12%,transparent)}
 .evr.warn{background:color-mix(in srgb,var(--amber) 14%,transparent)}
+
+#histCard{display:none!important}
+
+/* Audio de lección */
+.audio{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.audio button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:800 15px var(--fb);cursor:pointer;backdrop-filter:blur(8px)}
+.audio button.main{background:#fff;color:var(--plum);border-color:#fff}
+.audio button svg{width:18px;height:18px}
+.audio .ast{font-size:13px;color:rgba(255,236,240,.85)}
+.audio .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.audio .eq i{width:3px;background:var(--plum);border-radius:2px;animation:eq 1s ease-in-out infinite}
+.audio .eq i:nth-child(2){animation-delay:-.3s}.audio .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
 
 /* Cuenta y evolución */
 .linkw{display:block;margin:14px auto 0;background:none;border:0;color:rgba(255,236,240,.9);font:700 15px var(--fb);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
@@ -714,7 +727,6 @@ function setCount(n){
   $("clbl").textContent = n===1 ? "persona ya hizo el test" : "personas ya hicieron el test";
   $("counter").classList.toggle("hidden", !(n>0));
 }
-rpc("kfv_contador").then(setCount).catch(()=>{});
 
 $("who").addEventListener("input", ()=>{ $("whoErr").textContent = ""; $("who").classList.remove("bad"); });
 $("start").onclick = ()=>{
@@ -812,12 +824,72 @@ $("lBody").addEventListener("click", e=>{
   qc.querySelector(".evr.ok").classList.toggle("hidden", v!=="bien");
   qc.querySelector(".evr.warn").classList.toggle("hidden", v!=="alerta");
 });
+// ───── Audio guiado (voz del dispositivo) ─────
+const AUDIO_AREAS = ["yo"];
+const TTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let aSeg = [], aIdx = 0, aState = "idle", aTimer = 0, aVoice = null;
+function pickVoice(){
+  if(!TTS) return null;
+  const vs = speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  const pref = ["es-PE","es-US","es-MX","es-419","es-CO","es-AR","es-CL","es-ES"];
+  for(const p of pref){ const v = vs.find(x=>x.lang.replace("_","-").toLowerCase()===p.toLowerCase()); if(v) return v; }
+  return vs[0] || null;
+}
+if(TTS){ aVoice = pickVoice(); speechSynthesis.onvoiceschanged = ()=>{ aVoice = pickVoice(); }; }
+function audioScript(l){
+  const s = [];
+  s.push(`${l.titulo}. ${l.resumen}`);
+  s.push("Busca un lugar tranquilo. Respira profundo una vez, y escucha con calma.");
+  s.push({pause:1500});
+  s.push("Por qué importa.");
+  l.porque.forEach(p=>s.push(p));
+  s.push("Ahora, un ejercicio. Puedes hacerlo mientras escuchas, o después, con papel y lápiz.");
+  l.ejercicio.forEach((x,i)=>{ s.push(`Paso ${i+1}. ${x}`); s.push({pause:2500}); });
+  s.push("Para terminar, piensa en esta pregunta, sin apuro.");
+  s.push(l.preguntas[0]);
+  s.push({pause:5000});
+  s.push("Cuando tengas tu respuesta, escríbela abajo y compárala con los ejemplos. Recuerda: lo importante no es tener todo resuelto, sino elegir desde la tranquilidad.");
+  return s.flatMap(x => typeof x === "string" ? x.split(/(?<=[.!?:])\s+/).filter(Boolean) : [x]);
+}
+function aRender(){
+  const box = $("aBox"); if(!box) return;
+  const ic = {play:SV('<polygon points="7,4 20,12 7,20" fill="currentColor"/>'), pause:SV('<rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/>'), stop:SV('<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>')};
+  const pct = aSeg.length ? Math.round(aIdx/aSeg.length*100) : 0;
+  if(aState==="playing") box.innerHTML = `<button class="main" type="button" data-audio="pause">${ic.pause}Pausar <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button><button type="button" data-audio="stop" aria-label="Detener">${ic.stop}</button><span class="ast">${pct}%</span>`;
+  else if(aState==="paused") box.innerHTML = `<button class="main" type="button" data-audio="play">${ic.play}Continuar</button><button type="button" data-audio="stop" aria-label="Detener">${ic.stop}</button><span class="ast">${pct}%</span>`;
+  else box.innerHTML = `<button class="main" type="button" data-audio="play">${ic.play}Escuchar esta lección</button><span class="ast">Audio guiado · unos 3 minutos</span>`;
+}
+function aNext(){
+  if(aState!=="playing") return;
+  if(aIdx >= aSeg.length){ aState = "idle"; aIdx = 0; aRender(); return; }
+  const seg = aSeg[aIdx];
+  if(typeof seg === "object"){ aTimer = setTimeout(()=>{ aIdx++; aRender(); aNext(); }, seg.pause); return; }
+  const u = new SpeechSynthesisUtterance(seg);
+  u.lang = aVoice ? aVoice.lang : "es-419"; if(aVoice) u.voice = aVoice;
+  u.rate = 0.92; u.pitch = 1;
+  u.onend = ()=>{ if(aState!=="playing") return; aIdx++; aRender(); aTimer = setTimeout(aNext, 250); };
+  u.onerror = e=>{ if(e.error==="interrupted"||e.error==="canceled") return; aIdx++; aNext(); };
+  speechSynthesis.speak(u);
+}
+function audioStop(){ if(!TTS) return; aState = "idle"; aIdx = 0; clearTimeout(aTimer); speechSynthesis.cancel(); aRender(); }
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-audio]"); if(!b || !curLesson) return;
+  const act = b.dataset.audio;
+  if(act==="play"){ if(aState==="idle"){ aSeg = audioScript(curLesson); aIdx = 0; } speechSynthesis.cancel(); aState = "playing"; aRender(); aNext(); }
+  if(act==="pause"){ aState = "paused"; clearTimeout(aTimer); speechSynthesis.cancel(); aRender(); }
+  if(act==="stop") audioStop();
+});
+// Detener el audio al salir de la lección o de la app
+new MutationObserver(()=>{ if($("leccion").classList.contains("hidden") && aState!=="idle") audioStop(); }).observe($("leccion"), {attributes:true, attributeFilter:["class"]});
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && aState==="playing"){ aState="paused"; clearTimeout(aTimer); if(TTS) speechSynthesis.cancel(); aRender(); } });
+
 function openLesson(id){
   const l = L.find(x=>x.id===id); if(!l) return;
   if(view!=="leccion") lessonReturn = view;
   curLesson = l;
   const a = AREAS.find(x=>x.id===l.area);
-  $("lBody").innerHTML = `<header class="lhead"><div class="area">${a.name}</div><h2>${l.titulo}</h2><p class="lead">${l.resumen}</p></header>
+  audioStop();
+  $("lBody").innerHTML = `<header class="lhead"><div class="area">${a.name}</div><h2>${l.titulo}</h2><p class="lead">${l.resumen}</p>${AUDIO_AREAS.includes(l.area) && TTS ? `<div class="audio" id="aBox"></div>` : ""}</header>
     <div class="lbody">
     ${metaHTML(l)}
     <h3><i>${SICON.why}</i>Por qué importa</h3>${l.porque.map(p=>`<p>${p}</p>`).join("")}
@@ -829,6 +901,7 @@ function openLesson(id){
     ${l.ayuda?`<div class="help"><span>${SICON.help}</span><div><b>Cuándo pedir ayuda:</b> ${l.ayuda}</div></div>`:""}
     <p class="small note">Contenido de orientación basado en investigación sobre parejas. No reemplaza la consejería profesional.</p></div>`;
   updDone();
+  aRender();
   const same = L.filter(x=>x.area===l.area), i = same.indexOf(l);
   const nx = same[i+1];
   $("lNext").classList.toggle("hidden", !nx);
