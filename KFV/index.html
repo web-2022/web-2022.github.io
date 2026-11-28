@@ -286,6 +286,39 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
 .sg-r .sgh b{background:var(--amber)}
 .lbody .sg-t li::marker{color:var(--plum)}.lbody .sg-o li::marker{color:var(--red)}.lbody .sg-r li::marker{color:var(--amber)}
 
+/* Explicaciones que se abren */
+.whyb{display:inline-flex;align-items:center;gap:6px;margin:2px 0 4px;padding:4px 12px 4px 4px;min-height:34px;border-radius:99px;border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);background:none;color:var(--brand);font:700 13px var(--fb);cursor:pointer}
+.whyb span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 14%,transparent);font-weight:800}
+.whyb.on{background:var(--brand);color:#fff}.whyb.on span{background:rgba(255,255,255,.25)}
+.whyx{margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:var(--bg2);border-left:4px solid var(--brand);font-size:16px;animation:rise .3s ease both}
+.whyx p{margin:0 0 10px}
+.whyok{min-height:40px;padding:6px 14px;border-radius:10px;border:0;background:var(--brand);color:#fff;font:800 14px var(--fb);cursor:pointer}
+.mrow{border-bottom:1px solid var(--line);padding-bottom:6px}
+.mrow:last-of-type{border-bottom:0}
+.mrow .chk{border-bottom:0;padding-bottom:4px}
+.mrow .whyb{margin-left:34px}
+.sg li .whyb{display:flex;margin-top:4px}
+/* Ejercicio interactivo */
+.timeline .ptx{margin-bottom:8px}
+.timeline textarea{width:100%;min-height:60px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb);resize:vertical;margin-bottom:6px}
+.pchk{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;min-height:40px;cursor:pointer}
+.pchk input{width:20px;height:20px;accent-color:var(--green)}
+.timeline li.pdone::before{background:var(--green);content:"✓"}
+.cierre{margin-top:10px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--green) 10%,var(--card));border:1px solid color-mix(in srgb,var(--green) 35%,var(--line))}
+.cierre b{color:var(--green)}.cierre p{margin:6px 0 0}
+/* Avance */
+.lprog{margin:16px 0 4px}
+.lprog .lbl,.arow .lbl{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}.arow .lbl b,.lprog .lbl b{white-space:nowrap}
+.lprog .lbl b{color:var(--brand)}
+.avance .ahd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.avance .atot{font:800 32px/1 var(--fd);background:linear-gradient(135deg,var(--coral),var(--brand));-webkit-background-clip:text;background-clip:text;color:transparent}
+.arow{margin:14px 0}
+.arow .progress{height:10px}
+.aev{display:block;font-size:13px;font-weight:700;margin-top:4px}
+.sbar{display:block;height:4px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:99px}
+.spc{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+
 /* Guía de autoevaluación en lecciones */
 .goal{margin-top:6px;padding:4px 16px 14px;border-radius:18px;background:color-mix(in srgb,var(--coral) 8%,var(--card));border:1px solid color-mix(in srgb,var(--coral) 30%,var(--line))}
 .chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
@@ -557,6 +590,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
 
 <script src="lecciones.js"></script>
 <script src="lecciones-guia.js"></script>
+<script src="lecciones-extra.js"></script>
 <script>
 // Íconos SVG (presentación)
 const SV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -775,8 +809,47 @@ let curLesson = null;
 function getDone(){ try{ return JSON.parse(localStorage.getItem("kfv_done")||"[]"); }catch(e){ return []; } }
 function setDone(d){ try{ localStorage.setItem("kfv_done", JSON.stringify(d)); }catch(e){} }
 function getRec(){ try{ return JSON.parse(localStorage.getItem("kfv_rec")||"[]"); }catch(e){ return []; } }
+// ───── Medición del avance ─────
+function lessonParts(id){
+  const g = (window.KFV_GUIA||{})[id] || {}, l = L.find(x=>x.id===id) || {ejercicio:[], preguntas:[]};
+  const metas = (g.meta||[]).length, pasos = (l.ejercicio||[]).length, preg = (l.preguntas||[]).length;
+  const mOk = lsGet("kfv_meta_"+id, []).length;
+  const pOk = lsGet("kfv_paso_"+id, []).length;
+  let qOk = 0; for(let i=0;i<preg;i++){ const v = lsGet(`kfv_eval_${id}_${i}`, ""); qOk += v==="bien" ? 1 : v==="alerta" ? .5 : 0; }
+  return {metas, pasos, preg, mOk, pOk, qOk};
+}
+function lessonProg(id){
+  const p = lessonParts(id), tot = p.metas + p.pasos + p.preg;
+  if(getDone().includes(id) && p.mOk >= p.metas) return 1;
+  return tot ? Math.min(1, (p.mOk + p.pOk + p.qOk)/tot) : 0;
+}
+function areaProg(aid){ const ls = L.filter(l=>l.area===aid); return ls.length ? ls.reduce((s,l)=>s+lessonProg(l.id),0)/ls.length : 0; }
+function progLabel(f){ return f>=1 ? "Logrado" : f>=.6 ? "Avanzado" : f>=.25 ? "En camino" : f>0 ? "Empezando" : "Sin empezar"; }
+function progColor(f){ return f>=.6 ? "var(--green)" : f>=.25 ? "var(--amber)" : "var(--brand)"; }
 function subBtn(l, done){
-  return `<button class="sub${done.includes(l.id)?" done":""}" data-l="${l.id}"><span class="ck">${done.includes(l.id)?"✓":""}</span><span class="st">${l.titulo}<small>${l.resumen}</small></span><span class="ar">›</span></button>`;
+  const f = lessonProg(l.id), pc = Math.round(f*100);
+  return `<button class="sub${done.includes(l.id)?" done":""}" data-l="${l.id}"><span class="ck">${done.includes(l.id)?"✓":""}</span><span class="st">${l.titulo}<small>${l.resumen}</small>${pc>0?`<span class="sbar"><i style="width:${pc}%;background:${progColor(f)}"></i></span>`:""}</span><span class="spc">${pc>0?pc+"%":""}</span><span class="ar">›</span></button>`;
+}
+let biblioHistAsked = false;
+function avanceHTML(order){
+  const hs = (histCache && histCache.historial) || [];
+  const first = hs[0], last = hs[hs.length-1];
+  const rows = order.map(a=>{
+    const f = areaProg(a.id), pc = Math.round(f*100);
+    let ev = "";
+    if(hs.length >= 2 && first[a.id]!=null && last[a.id]!=null){
+      const d = Number(last[a.id]) - Number(first[a.id]);
+      ev = `<span class="aev" style="color:${d>=0?"var(--green)":"var(--red)"}">En el test: ${Number(first[a.id]).toFixed(1)} → ${Number(last[a.id]).toFixed(1)} de 4 (${d>=0?"+":""}${d.toFixed(1)})</span>`;
+    }
+    return `<div class="arow"><div class="lbl"><span>${a.name}</span><b>${pc}% · ${progLabel(f)}</b></div>
+      <div class="progress"><div style="width:${pc}%;background:${progColor(f)}"></div></div>${ev}</div>`;
+  }).join("");
+  const tot = order.length ? Math.round(order.reduce((s,a)=>s+areaProg(a.id),0)/order.length*100) : 0;
+  const s = sess();
+  const nota = !s ? `<p class="small">Tu avance en los temas se mide con las metas que marcas, los pasos de ejercicio que completas y tus respuestas. <b>Crea una cuenta al final del test</b> para ver también cómo mejora tu nota en cada área con cada test.</p>`
+    : hs.length < 2 ? `<p class="small">Tu avance se mide con las metas, ejercicios y respuestas de cada tema. Cuando vuelvas a hacer el test, aquí verás cómo cambia tu nota en cada área.</p>`
+    : `<p class="small">El porcentaje mide tu trabajo en los temas; "En el test" compara tu primer test con el último.</p>`;
+  return `<div class="card avance"><div class="ahd"><h2>Tu avance</h2><span class="atot">${tot}%</span></div>${nota}${rows}</div>`;
 }
 function planCard(a, i){
   const done = getDone(), ls = L.filter(l=>l.area===a.id);
@@ -788,7 +861,8 @@ function renderBiblio(){
   let order = rec.map(id=>AREAS.find(a=>a.id===id)).filter(Boolean);
   if(!order.length) order = [...AREAS];
   const pool = L.filter(l=>order.some(a=>a.id===l.area));
-  $("bList").innerHTML = order.map(a=>{
+  if(sess() && !histCache && !biblioHistAsked){ biblioHistAsked = true; loadMine().then(()=>{ if(!$("biblio").classList.contains("hidden")) renderBiblio(); }); }
+  $("bList").innerHTML = avanceHTML(order) + order.map(a=>{
     const ls = L.filter(l=>l.area===a.id), n = ls.filter(l=>done.includes(l.id)).length;
     const C = 2*Math.PI*22, off = C*(1-(ls.length? n/ls.length : 0));
     return `<div class="card acard"><div class="ahead"><div class="ring"><svg viewBox="0 0 52 52"><circle class="rt" cx="26" cy="26" r="22"/><circle class="rf" cx="26" cy="26" r="22" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><span class="ri">${ICON[a.id]||""}</span></div>
@@ -812,8 +886,29 @@ function senalesHTML(l){
   return ["t","o","r"].map(k=>{
     const xs = l.senales.filter((_,i)=>(q[i]||"r")===k);
     if(!xs.length) return "";
-    return `<div class="sg ${QUIEN[k].c}"><div class="sgh"><b>${QUIEN[k].t}</b><span>${QUIEN[k].s}</span></div><ul>${xs.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+    const sp = ((window.KFV_EXTRA||{})[l.id]||{}).senPor || [];
+    return `<div class="sg ${QUIEN[k].c}"><div class="sgh"><b>${QUIEN[k].t}</b><span>${QUIEN[k].s}</span></div><ul>${xs.map(x=>{ const i = l.senales.indexOf(x); return `<li>${x}${sp[i]?whyBox("s"+i, sp[i], "¿Por qué es una alerta?"):""}</li>`; }).join("")}</ul></div>`;
   }).join("");
+}
+function ejercicioHTML(l){
+  const ex = (window.KFV_EXTRA||{})[l.id] || {}, done = lsGet("kfv_paso_"+l.id, []);
+  return `<ol class="timeline">${l.ejercicio.map((x,i)=>`<li class="${done.includes(i)?"pdone":""}">
+      <div class="ptx">${x}</div>
+      <textarea data-pnota="${i}" rows="2" placeholder="Tus notas para este paso (opcional)">${esc(lsGet(`kfv_pnota_${l.id}_${i}`, ""))}</textarea>
+      ${ex.pasos && ex.pasos[i] ? whyBox("p"+i, ex.pasos[i], "¿Y ahora qué hago con esto?") : ""}
+      <label class="pchk"><input type="checkbox" data-paso="${i}" ${done.includes(i)?"checked":""}> Hice este paso</label>
+    </li>`).join("")}</ol>
+    ${ex.cierre ? `<div class="cierre"><b>¿Te sirvió este ejercicio?</b><p>${ex.cierre}</p></div>` : ""}`;
+}
+function updLessonProg(){
+  if(!curLesson || !$("lPct")) return;
+  const f = lessonProg(curLesson.id), pc = Math.round(f*100);
+  $("lPct").textContent = `${pc}% · ${progLabel(f)}`;
+  $("lBar").style.width = pc + "%"; $("lBar").style.background = progColor(f);
+}
+function whyBox(key, text, label){
+  return `<button type="button" class="whyb" data-why="${key}" aria-expanded="false"><span>?</span>${label}</button>
+    <div class="whyx hidden" id="w-${key}"><p>${text}</p><button type="button" class="whyok" data-why="${key}">Entendido, continuar</button></div>`;
 }
 function metaHTML(l){
   const g = G[l.id]; if(!g || !g.meta) return "";
@@ -821,7 +916,7 @@ function metaHTML(l){
   const all = g.meta.every((_,i)=>st.includes(i));
   return `<div class="goal"><h3><i>${SICON.ex}</i>Qué deberías lograr</h3>
     <p class="small">Marca cada punto cuando lo hayas logrado. Cuando completes todos, este subtema está trabajado.</p>
-    ${g.meta.map((m,i)=>`<label class="chk"><input type="checkbox" data-meta="${i}" ${st.includes(i)?"checked":""}><span>${m}</span></label>`).join("")}
+    ${g.meta.map((m,i)=>{ const w = ((window.KFV_EXTRA||{})[l.id]||{}).metaPor; return `<div class="mrow"><label class="chk"><input type="checkbox" data-meta="${i}" ${st.includes(i)?"checked":""}><span>${m}</span></label>${w&&w[i]?whyBox("m"+i, w[i], "¿Por qué debo lograrlo?"):""}</div>`; }).join("")}
     <div class="gdone${all?"":" hidden"}">¡Lo lograste! Puedes marcar este subtema como trabajado.</div></div>`;
 }
 function qHTML(l, q, i){
@@ -842,6 +937,27 @@ function qHTML(l, q, i){
     <div class="evr warn${ev==="alerta"?"":" hidden"}"><b>Qué hacer ahora:</b> ${gq.accion}</div>
   </div>`;
 }
+$("lBody").addEventListener("change", e=>{
+  const c = e.target.closest("input[data-paso]"); if(!c || !curLesson) return;
+  const k = "kfv_paso_"+curLesson.id, i = Number(c.dataset.paso);
+  let st = lsGet(k, []); st = c.checked ? [...new Set([...st, i])] : st.filter(x=>x!==i); lsSet(k, st);
+  c.closest("li").classList.toggle("pdone", c.checked);
+  updLessonProg();
+});
+$("lBody").addEventListener("input", e=>{
+  const t = e.target.closest("textarea[data-pnota]"); if(!t || !curLesson) return;
+  lsSet(`kfv_pnota_${curLesson.id}_${t.dataset.pnota}`, t.value);
+});
+$("lBody").addEventListener("click", e=>{
+  const b = e.target.closest("[data-why]"); if(!b) return;
+  e.preventDefault();
+  const box = $("w-"+b.dataset.why); if(!box) return;
+  const trig = $("lBody").querySelector(`.whyb[data-why="${b.dataset.why}"]`);
+  const open = box.classList.contains("hidden");
+  box.classList.toggle("hidden", !open);
+  if(trig){ trig.setAttribute("aria-expanded", open); trig.classList.toggle("on", open); }
+  if(!open && trig){ const r = trig.getBoundingClientRect(); if(r.top < 70 || r.bottom > innerHeight - 90) trig.scrollIntoView({behavior:"smooth", block:"center"}); trig.focus({preventScroll:true}); }
+});
 $("lBody").addEventListener("input", e=>{
   const t = e.target.closest("textarea[data-resp]"); if(!t || !curLesson) return;
   lsSet(`kfv_resp_${curLesson.id}_${t.dataset.resp}`, t.value);
@@ -854,6 +970,7 @@ $("lBody").addEventListener("change", e=>{
   const all = g.meta.every((_,j)=>st.includes(j));
   $("lBody").querySelector(".gdone").classList.toggle("hidden", !all);
   if(all && !getDone().includes(curLesson.id)){ const d = getDone(); d.push(curLesson.id); setDone(d); updDone(); }
+  updLessonProg();
 });
 $("lBody").addEventListener("click", e=>{
   const b = e.target.closest("button[data-ev]"); if(!b || !curLesson) return;
@@ -862,6 +979,7 @@ $("lBody").addEventListener("click", e=>{
   qc.querySelectorAll("button[data-ev]").forEach(x=>x.classList.toggle("on", x===b));
   qc.querySelector(".evr.ok").classList.toggle("hidden", v!=="bien");
   qc.querySelector(".evr.warn").classList.toggle("hidden", v!=="alerta");
+  updLessonProg();
 });
 // ───── Audio guiado (voz del dispositivo) ─────
 const AUDIO_AREAS = ["yo"];
@@ -961,6 +1079,7 @@ function openLesson(id){
   audioStop();
   $("lBody").innerHTML = `<header class="lhead"><div class="area">${a.name}</div><h2>${l.titulo}</h2><p class="lead">${l.resumen}</p>${AUDIO_AREAS.includes(l.area) && TTS ? `<div class="audio" id="aBox"></div>` : ""}</header>
     <div class="lbody">
+    <div class="lprog"><div class="lbl"><span>Tu avance en este tema</span><b id="lPct"></b></div><div class="progress"><div id="lBar"></div></div></div>
     ${metaHTML(l)}
     <h3><i>${SICON.why}</i>Por qué importa</h3>
     <button class="rd" type="button" data-read="#lWhy" aria-label="Escuchar por qué importa"></button>
@@ -968,7 +1087,9 @@ function openLesson(id){
     <h3><i>${SICON.eye}</i>Señales de alerta</h3>
     <p class="small">Si te reconoces en alguna, es un punto a trabajar, no una sentencia.</p>
     ${senalesHTML(l)}
-    <h3><i>${SICON.ex}</i>Ejercicio práctico</h3><ol class="timeline">${l.ejercicio.map(x=>`<li>${x}</li>`).join("")}</ol>
+    <h3><i>${SICON.ex}</i>Ejercicio práctico</h3>
+    <p class="small">Hazlo paso a paso. Marca cada paso al terminarlo y abre "¿Y ahora qué hago con esto?" para saber cómo aprovechar lo que descubriste.</p>
+    ${ejercicioHTML(l)}
     <h3><i>${SICON.chat}</i>Preguntas para reflexionar y conversar</h3>
     <p class="small">Escribe tu respuesta (se guarda solo en este teléfono), compárala con los ejemplos y elige a cuál se parece más. KFV te dirá qué hacer.</p>
     ${l.preguntas.map((q,i)=>qHTML(l,q,i)).join("")}
@@ -976,6 +1097,7 @@ function openLesson(id){
     <p class="small note">Contenido de orientación basado en investigación sobre parejas. No reemplaza la consejería profesional.</p></div>`;
   updDone();
   aRender();
+  updLessonProg();
   const same = L.filter(x=>x.area===l.area), i = same.indexOf(l);
   const nx = same[i+1];
   $("lNext").classList.toggle("hidden", !nx);
@@ -993,7 +1115,7 @@ document.addEventListener("click", e=>{
 $("lDone").onclick = ()=>{
   const d = getDone(), i = d.indexOf(curLesson.id);
   if(i<0) d.push(curLesson.id); else d.splice(i,1);
-  setDone(d); updDone();
+  setDone(d); updDone(); updLessonProg();
 };
 $("lNext").onclick = ()=>{ if($("lNext").dataset.l) openLesson($("lNext").dataset.l); };
 $("lBack").onclick = ()=>{
@@ -1005,7 +1127,7 @@ $("lBack").onclick = ()=>{
 function refreshResultChecks(){
   const done = getDone();
   document.querySelectorAll("#rTips .sub[data-l]").forEach(b=>{
-    const ok = done.includes(b.dataset.l); b.classList.toggle("done", ok); b.querySelector(".ck").textContent = ok?"✓":"";
+    const l = L.find(x=>x.id===b.dataset.l); if(l) b.outerHTML = subBtn(l, done);
   });
 }
 $("rBiblio").onclick = ()=>{ biblioReturn = "result"; renderBiblio(); show("biblio"); };
