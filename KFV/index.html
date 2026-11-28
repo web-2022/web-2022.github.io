@@ -53,6 +53,11 @@
   ul{padding-left:20px;margin:8px 0}
   .hist{font-size:14px}
   .hist div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+  .facts .f{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .facts .f:last-of-type{border-bottom:0}
+  .facts .n{flex:none;min-width:84px;font-size:24px;font-weight:800;color:var(--brand);line-height:1.1}
+  .facts .t{font-size:15px}
+  .facts a{color:var(--brand);font-size:13px}
   .hidden{display:none}
 </style>
 </head>
@@ -74,6 +79,16 @@
         <li><b>Más de 15:</b> se recomienda iniciar la relación.</li>
       </ul>
       <p class="small">Responde con honestidad: nadie más ve tus respuestas, todo queda en tu teléfono.</p>
+    </div>
+    <div class="card facts" id="datos">
+      <h2>Lo que dicen los datos</h2>
+      <p class="small">Cifras reales con su fuente. Cada una está conectada con un área del test.</p>
+      <div class="f"><div class="n">10 136</div><div class="t">divorcios se inscribieron en el Perú en 2025, un 13,5&nbsp;% más que los 8 932 de 2024.<br><a href="https://gestion.pe/peru/divorcios-en-el-peru-aumentaron-13-el-2025-se-registraron-10136-casos-noticia/" target="_blank" rel="noopener">Sunarp, vía Gestión</a></div></div>
+      <div class="f"><div class="n">9 342</div><div class="t">divorcios frente a 22 810 matrimonios en Lima Metropolitana en 2024. Los matrimonios disueltos ese año duraron 15 años en promedio.<br><a href="https://gestion.pe/peru/amor-y-ruptura-en-cifras-el-distrito-que-encabeza-matrimonios-y-divorcios-en-lima-noticia/" target="_blank" rel="noopener">INEI con datos de Reniec, vía Gestión</a></div></div>
+      <div class="f"><div class="n">75&nbsp;%</div><div class="t">de los divorciados de un estudio de 2013 señaló la <b>falta de compromiso</b> como causa principal; en el 94&nbsp;% de las parejas al menos uno lo mencionó. <i>Área: Valores y proyecto de vida.</i><br><a href="https://www.today.com/health/causes-of-divorce-rcna103666" target="_blank" rel="noopener">Couple and Family Psychology (2013), vía TODAY</a></div></div>
+      <div class="f"><div class="n">Top 3</div><div class="t">causas de divorcio más citadas: falta de compromiso, <b>infidelidad</b> y <b>demasiados conflictos y discusiones</b>. <i>Áreas: Confianza y Comunicación.</i><br><a href="https://www.psychologytoday.com/za/blog/better-divorce/202105/the-3-most-common-preventable-reasons-people-divorce" target="_blank" rel="noopener">Psychology Today</a></div></div>
+      <div class="f"><div class="n">93,6&nbsp;%</div><div class="t">de acierto tuvo un estudio de 1992 del psicólogo John Gottman al predecir qué parejas se divorciarían. Gottman considera el <b>desprecio</b> el principal predictor de divorcio. <i>Por eso en KFV es una alerta roja.</i><br><a href="https://gottman.com/?p=109" target="_blank" rel="noopener">The Gottman Institute</a> · <a href="https://www.gottman.com/blog/the-four-horsemen-contempt/" target="_blank" rel="noopener">sobre el desprecio</a></div></div>
+      <div class="f"><div class="n">✓</div><div class="t">Se ha demostrado que la <b>consejería prematrimonial</b> reduce la probabilidad de divorciarse en el futuro.<br><a href="https://www.psychologytoday.com/za/blog/better-divorce/202105/the-3-most-common-preventable-reasons-people-divorce" target="_blank" rel="noopener">Psychology Today</a></div></div>
     </div>
     <div class="card">
       <label for="who" class="small">Nombre o apodo de la persona (opcional)</label>
