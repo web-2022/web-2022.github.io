@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7a2e4a">
+<link rel="icon" href="icon.svg">
+<title>KFV · Panel administrador</title>
+<style>
+  :root{--bg:#fbf7f4;--card:#fff;--ink:#2b2226;--muted:#7b6f74;--line:#eadfe3;--brand:#7a2e4a;--brand2:#b8577a;--red:#c0392b;--amber:#d68910;--green:#1e8449}
+  @media (prefers-color-scheme: dark){:root{--bg:#1b1619;--card:#262024;--ink:#f3ecef;--muted:#b3a6ac;--line:#3a3036;--brand:#e07aa0;--brand2:#f0a3bf}}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+  h1{margin:8px 0 2px;font-size:28px;color:var(--brand)}
+  h2{margin:0 0 10px;font-size:18px}
+  .sub{color:var(--muted);margin:0 0 12px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+  input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;margin:6px 0}
+  .btn{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;min-height:44px}
+  .btn.sec{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+  .err{color:var(--red);font-size:14px;min-height:20px}
+  .ok{color:var(--green);font-size:14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .kpi .v{font-size:32px;font-weight:800;color:var(--brand);line-height:1.1}
+  .kpi .l{font-size:13px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .grid2 .card{margin:0}
+  .row{margin:10px 0}
+  .row .lbl{display:flex;justify-content:space-between;font-size:14px}
+  .track{height:10px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:4px}
+  .track div{height:100%;border-radius:8px}
+  .days{display:flex;align-items:flex-end;gap:3px;height:160px;border-bottom:1px solid var(--line);padding-top:10px}
+  .days div{flex:1;background:linear-gradient(180deg,var(--brand2),var(--brand));border-radius:4px 4px 0 0;min-height:2px;position:relative}
+  .days div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;padding:3px 6px;border-radius:6px;white-space:nowrap;margin-bottom:4px}
+  .dlbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  td.n,th.n{text-align:right}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;color:#fff;font-size:12px;font-weight:700}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .hidden{display:none}
+  details summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>KFV · Panel</h1><p class="sub">Estadísticas anónimas de quienes hicieron el test.</p></div>
+    <div id="actions" class="hidden"><button class="btn sec" id="refresh">Actualizar</button> <button class="btn sec" id="logout">Salir</button></div>
+  </div>
+
+  <section id="login" class="card" style="max-width:420px">
+    <h2>Ingresar</h2>
+    <form id="lf">
+      <label for="pin" class="sub">Clave del administrador</label>
+      <input id="pin" type="password" autocomplete="current-password" required>
+      <div class="err" id="lerr"></div>
+      <button class="btn" type="submit" id="lbtn">Entrar</button>
+    </form>
+  </section>
+
+  <section id="dash" class="hidden">
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kTotal">0</div><div class="l">Tests completados</div></div>
+      <div class="kpi"><div class="v" id="kHoy">0</div><div class="l">Hoy</div></div>
+      <div class="kpi"><div class="v" id="kSem">0</div><div class="l">Últimos 7 días</div></div>
+      <div class="kpi"><div class="v" id="kProm">–</div><div class="l">Nota promedio / 20</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Tests por día (últimos 30 días)</h2>
+      <div class="days" id="days"></div>
+      <div class="dlbl"><span id="dIni"></span><span id="dFin"></span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Resultados</h2>
+        <div id="ver"></div>
+        <p class="sub" id="alertsTxt" style="margin-top:12px"></p>
+      </div>
+      <div class="card">
+        <h2>Promedio por área (de 4)</h2>
+        <div id="areas"></div>
+        <p class="sub">El área más baja es la que más necesita trabajar tu público.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Últimos 50 tests</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Fecha y hora</th><th class="n">Nota</th><th>Resultado</th><th class="n">Alertas</th><th>Violencia</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Cambiar clave del panel</summary>
+        <form id="cf" style="max-width:420px;margin-top:10px">
+          <input id="pnew" type="password" placeholder="Nueva clave (mínimo 8 caracteres)" autocomplete="new-password" minlength="8" required>
+          <input id="pnew2" type="password" placeholder="Repite la nueva clave" autocomplete="new-password" minlength="8" required>
+          <div class="err" id="cerr"></div>
+          <button class="btn" type="submit">Guardar nueva clave</button>
+        </form>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const SB_URL = "https://rhskytadammthiuigrcc.supabase.co";
+const SB_KEY = "sb_publishable_E3HM5ZfzwotbbEwY0Qd9OA_Xnlvp9Jk";
+const $ = id => document.getElementById(id);
+const VER = {recomendado:["Recomendado","var(--green)"], precaucion:["Con precaución","var(--amber)"], no_recomendado:["No recomendado","var(--red)"]};
+const AREAS = {yo:"Preparación personal", conoc:"Conocimiento mutuo", com:"Comunicación y conflictos", val:"Valores y proyecto de vida", conf:"Confianza y respeto"};
+let pin = "";
+
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((j && j.message) || ("Error " + r.status));
+  return j;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = n => Number(n||0).toLocaleString("es-PE");
+
+function draw(d){
+  $("kTotal").textContent = num(d.total);
+  $("kHoy").textContent = num(d.hoy);
+  $("kSem").textContent = num(d.semana);
+  $("kProm").textContent = d.promedio==null ? "–" : Number(d.promedio).toFixed(1);
+
+  // Por día: rellenar los 30 días
+  const map = {}; (d.por_dia||[]).forEach(x=>map[x.d]=x.c);
+  const days = []; const today = new Date();
+  for(let i=29;i>=0;i--){ const t=new Date(today); t.setDate(t.getDate()-i);
+    const k = t.toLocaleDateString("en-CA",{timeZone:"America/Lima"}); days.push([k, map[k]||0]); }
+  const max = Math.max(1, ...days.map(x=>x[1]));
+  $("days").innerHTML = days.map(([k,c])=>`<div style="height:${c/max*100}%" data-t="${esc(k.slice(8)+'/'+k.slice(5,7))}: ${c}"></div>`).join("");
+  $("dIni").textContent = days[0][0].split("-").reverse().slice(0,2).join("/");
+  $("dFin").textContent = "Hoy";
+
+  const tot = Number(d.total)||0, v = d.veredictos||{};
+  $("ver").innerHTML = Object.keys(VER).map(k=>{
+    const c = Number(v[k]||0), pc = tot ? c/tot*100 : 0;
+    return `<div class="row"><div class="lbl"><span>${VER[k][0]}</span><b>${num(c)} · ${pc.toFixed(0)} %</b></div>
+      <div class="track"><div style="width:${pc}%;background:${VER[k][1]}"></div></div></div>`;
+  }).join("");
+  $("alertsTxt").textContent = tot ? `${num(d.con_alertas)} tests con al menos una señal de alerta · ${num(d.con_violencia)} reportaron violencia o amenazas.` : "Todavía no hay tests registrados.";
+
+  const a = d.areas||{};
+  $("areas").innerHTML = Object.keys(AREAS).map(k=>{
+    const s = a[k]==null ? null : Number(a[k]); const pc = s==null?0:s/4*100;
+    const c = pc>=75?"var(--green)":pc>=50?"var(--amber)":"var(--red)";
+    return `<div class="row"><div class="lbl"><span>${AREAS[k]}</span><b>${s==null?"–":s.toFixed(2)}</b></div>
+      <div class="track"><div style="width:${pc}%;background:${c}"></div></div></div>`;
+  }).join("");
+
+  const rows = d.ultimos||[];
+  $("tb").innerHTML = rows.length ? rows.map(r=>{
+    const vv = VER[r.veredicto] || [esc(r.veredicto),"var(--muted)"];
+    const f = new Date(r.creado).toLocaleString("es-PE",{timeZone:"America/Lima",dateStyle:"short",timeStyle:"short"});
+    return `<tr><td>${esc(f)}</td><td class="n"><b>${esc(Number(r.nota).toFixed(1))}</b></td><td><span class="pill" style="background:${vv[1]}">${vv[0]}</span></td><td class="n">${esc(r.alertas)}</td><td>${r.violencia?"Sí":"No"}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="sub">Aún no hay registros.</td></tr>`;
+}
+
+async function load(){
+  const d = await rpc("kfv_admin_stats", {p_pin: pin});
+  draw(d);
+  $("login").classList.add("hidden"); $("dash").classList.remove("hidden"); $("actions").classList.remove("hidden");
+}
+
+$("lf").addEventListener("submit", async e=>{
+  e.preventDefault(); $("lerr").textContent=""; $("lbtn").disabled=true; $("lbtn").textContent="Verificando...";
+  pin = $("pin").value;
+  try{ await load(); try{ sessionStorage.setItem("kfv_pin", pin); }catch(_){} }
+  catch(err){ $("lerr").textContent = /clave/i.test(err.message) ? "Clave incorrecta." : "No se pudo conectar: " + err.message; pin=""; }
+  $("lbtn").disabled=false; $("lbtn").textContent="Entrar";
+});
+$("refresh").addEventListener("click", ()=>load().catch(err=>alertBox(err.message)));
+$("logout").addEventListener("click", ()=>{ pin=""; try{ sessionStorage.removeItem("kfv_pin"); }catch(_){} location.reload(); });
+function alertBox(m){ $("cerr").textContent = m; }
+
+$("cf").addEventListener("submit", async e=>{
+  e.preventDefault(); const a=$("pnew").value, b=$("pnew2").value; $("cerr").className="err";
+  if(a!==b){ $("cerr").textContent="Las claves no coinciden."; return; }
+  try{ await rpc("kfv_admin_cambiar_clave",{p_actual:pin,p_nueva:a}); pin=a; try{ sessionStorage.setItem("kfv_pin", pin); }catch(_){}
+    $("cerr").className="ok"; $("cerr").textContent="Clave actualizada."; $("cf").reset(); }
+  catch(err){ $("cerr").textContent = err.message; }
+});
+
+try{ const s = sessionStorage.getItem("kfv_pin"); if(s){ pin=s; load().catch(()=>{ pin=""; try{ sessionStorage.removeItem("kfv_pin"); }catch(_){} }); } }catch(_){}
+}
+</script>
+</body>
+</html>

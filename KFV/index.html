@@ -58,6 +58,13 @@
   .facts .n{flex:none;min-width:84px;font-size:24px;font-weight:800;color:var(--brand);line-height:1.1}
   .facts .t{font-size:15px}
   .facts a{color:var(--brand);font-size:13px}
+  .counter{display:inline-block;margin:12px 0 0;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--brand) 12%,transparent);font-size:14px}
+  .counter b{color:var(--brand);font-size:16px}
+  .plan{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+  .plan .ph{display:flex;align-items:center;gap:10px}
+  .plan .pn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+  .plan .ps{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+  .plan li{margin:6px 0;font-size:15px}
   .hidden{display:none}
 </style>
 </head>
@@ -66,6 +73,7 @@
   <header>
     <h1 class="logo">KFV</h1>
     <p class="tag">Antes de empezar una relación, mírala con claridad.</p>
+    <p class="counter hidden" id="counter"><b id="cnum">0</b> <span id="clbl">personas ya hicieron el test</span></p>
   </header>
 
   <!-- INICIO -->
@@ -78,7 +86,7 @@
         <li><b>De 10 a 15:</b> puedes intentarlo, pero con precaución: hay puntos que trabajar.</li>
         <li><b>Más de 15:</b> se recomienda iniciar la relación.</li>
       </ul>
-      <p class="small">Responde con honestidad: nadie más ve tus respuestas, todo queda en tu teléfono.</p>
+      <p class="small">Responde con honestidad: tus respuestas no se envían a nadie. Solo se cuenta, de forma anónima, la nota final (sin nombres) para saber cuántas personas usan KFV.</p>
     </div>
     <div class="card facts" id="datos">
       <h2>Lo que dicen los datos</h2>
@@ -134,7 +142,7 @@
       <div class="breakdown" id="rBreak"></div>
     </div>
     <div class="card">
-      <h2>Qué trabajar primero</h2>
+      <h2 id="rTipsTitle">Qué trabajar primero</h2>
       <div id="rTips"></div>
     </div>
     <div class="row">
@@ -150,11 +158,11 @@ const AGREE = ["Totalmente en desacuerdo","En desacuerdo","Ni de acuerdo ni en d
 
 // rev = true: estar de acuerdo es MALO. flag = alerta roja si respuesta >= 3 (De acuerdo)
 const AREAS = [
-  {id:"yo",   name:"Tu preparación personal", tip:"Antes de pensar en la otra persona, mírate a ti. Sanar la relación anterior, tener cierta estabilidad y estar bien a solas evita que elijas pareja por necesidad o soledad."},
-  {id:"conoc",name:"Conocimiento mutuo",      tip:"Date más tiempo. Conoce a la persona en situaciones difíciles (estrés, cansancio, problemas), conoce a su familia y amigos, y no dejes que la presión de afuera decida por ti."},
-  {id:"com",  name:"Comunicación y conflictos",tip:"La forma en que discuten predice mucho. Si hay gritos, burlas o desprecio, o si no logran reconciliarse, eso tiende a empeorar con el tiempo, no a mejorar solo. Un taller o consejería de pareja puede ayudar."},
-  {id:"val",  name:"Valores y proyecto de vida",tip:"Hablen claro de hijos, dinero, fe, dónde vivir y qué esperan de la relación. Pensar que \"el otro va a cambiar\" es una de las causas más comunes de ruptura."},
-  {id:"conf", name:"Confianza y respeto",     tip:"Sin confianza y respeto no hay base. El control, los celos excesivos y las mentiras importantes son señales de alerta, no de amor."}
+  {id:"yo",   name:"Tu preparación personal", tip:"Antes de pensar en la otra persona, mírate a ti. Sanar la relación anterior, tener cierta estabilidad y estar bien a solas evita que elijas pareja por necesidad o soledad.", plan:["Cierra bien tu relación anterior: corta el contacto que te hace dudar y anota qué aprendiste de ella.","Ordena tu economía: arma un presupuesto mensual y empieza un ahorro, aunque sea pequeño.","Construye una vida propia (amistades, metas, pasatiempos) que no dependa de tener pareja.","Practica pedir disculpas sin agregar \"pero...\": reconocer errores es clave para convivir."]},
+  {id:"conoc",name:"Conocimiento mutuo",      tip:"Date más tiempo. Conoce a la persona en situaciones difíciles (estrés, cansancio, problemas), conoce a su familia y amigos, y no dejes que la presión de afuera decida por ti.", plan:["Date tiempo: meses, no semanas. Obsérvala en días malos, con estrés y cansancio.","Conoce su entorno: su familia, sus amigos y cómo trata a los demás (meseros, colegas, su mamá).","Pregunta con calma por qué terminaron sus relaciones anteriores y fíjate si siempre culpa al otro.","Identifica la presión externa (edad, familia, soledad) y no dejes que decida por ti."]},
+  {id:"com",  name:"Comunicación y conflictos",tip:"La forma en que discuten predice mucho. Si hay gritos, burlas o desprecio, o si no logran reconciliarse, eso tiende a empeorar con el tiempo, no a mejorar solo. Un taller o consejería de pareja puede ayudar.", plan:["Aprendan a quejarse sin atacar: \"Me sentí ___ cuando pasó ___\" en vez de \"Tú siempre...\".","Acuerden una pausa de al menos 20 minutos cuando la discusión suba de tono, y luego retomen.","Practiquen la reparación: pedir perdón, reconocer la parte del otro, usar el humor sin burla.","Si hay desprecio, burlas o gritos frecuentes, busquen un taller o terapia de pareja antes de avanzar."]},
+  {id:"val",  name:"Valores y proyecto de vida",tip:"Hablen claro de hijos, dinero, fe, dónde vivir y qué esperan de la relación. Pensar que \"el otro va a cambiar\" es una de las causas más comunes de ruptura.", plan:["Conversen en serio sobre hijos, dinero, fe, dónde vivir y cómo repartir las tareas de casa.","Pongan las finanzas sobre la mesa: ingresos, deudas y hábitos de gasto de cada uno.","Pregúntense qué esperan de la relación en 1 año y en 5 años; escuchen sin presionar.","No cuentes con que la otra persona \"va a cambiar\": decide con lo que es hoy."]},
+  {id:"conf", name:"Confianza y respeto",     tip:"Sin confianza y respeto no hay base. El control, los celos excesivos y las mentiras importantes son señales de alerta, no de amor.", plan:["Observa la coherencia: anota si lo que promete coincide con lo que hace.","Pon límites claros sobre tu celular, tus amistades y tu tiempo; si no los respeta, es una señal.","Si hubo mentiras o engaños importantes, evalúa con un consejero si hay base para reconstruir la confianza.","Si hay control, amenazas o violencia, prioriza tu seguridad: Línea 100 (gratuita, 24 horas)."]}
 ];
 
 const QS = [
@@ -261,9 +269,27 @@ function finish(){
     return `<div><div class="lbl"><span>${a.name}</span><b>${s.toFixed(1)} / 4</b></div>
       <div class="progress"><div style="width:${pc}%;background:${c}"></div></div></div>`;
   }).join("");
-  const weak = sorted.filter(a=>a.s<3).slice(0,2);
-  $("rTips").innerHTML = (weak.length ? weak : [sorted[0]]).map(a=>`<div class="tip"><b>${a.name}:</b> ${a.tip}</div>`).join("")
+  if(score < 10){
+    let low = sorted.filter(a=>a.s<3);
+    if(low.length < 2) low = sorted.slice(0,2);
+    $("rTipsTitle").textContent = "Tu plan de trabajo";
+    $("rTips").innerHTML = `<p>Con una nota menor a 10, te recomendamos trabajar estos temas antes de iniciar la relación, empezando por el primero:</p>`
+      + low.map((a,i)=>`<div class="plan"><div class="ph"><span class="pn">${i+1}</span><b>${a.name}</b><span class="ps">${a.s.toFixed(1)} / 4</span></div>
+        <p class="small">${a.tip}</p><ul>${a.plan.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")
+      + `<p>Cuando hayas avanzado en estos puntos, vuelve a hacer el test. Lo ideal es superar 15.</p>`
+      + `<p class="small">`;
+  } else {
+    const weak = sorted.filter(a=>a.s<3).slice(0,2);
+    $("rTipsTitle").textContent = "Qué trabajar primero";
+    $("rTips").innerHTML = (weak.length ? weak : [sorted[0]]).map(a=>`<div class="tip"><b>${a.name}:</b> ${a.tip}</div>`).join("")
     + `<p class="small">Si el resultado te deja dudas, conversar con un consejero o psicólogo antes de comprometerte es una inversión, no un fracaso.</p>`;
+  }
+  if(!registered){
+    registered = true;
+    const v = score>15?"recomendado":score>=10?"precaucion":"no_recomendado";
+    rpc("kfv_registrar",{p_nota:score,p_veredicto:v,p_yo:per.yo,p_conoc:per.conoc,p_com:per.com,p_val:per.val,p_conf:per.conf,p_alertas:alerts.length,p_violencia:violence})
+      .then(n=>{ if(typeof n==="number") setCount(n); }).catch(()=>{});
+  }
 
   window._last = {score, verdict};
   saveHist(score, verdict);
@@ -288,7 +314,22 @@ function loadHist(){
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-$("start").onclick = ()=>{ who = $("who").value.trim(); answers.fill(null); idx=0; show("quiz"); render(); };
+const SB_URL = "https://rhskytadammthiuigrcc.supabase.co";
+const SB_KEY = "sb_publishable_E3HM5ZfzwotbbEwY0Qd9OA_Xnlvp9Jk";
+let registered = false;
+async function rpc(fn, body){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{"apikey":SB_KEY,"Content-Type":"application/json"}, body:JSON.stringify(body||{})});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function setCount(n){
+  $("cnum").textContent = Number(n).toLocaleString("es-PE");
+  $("clbl").textContent = n===1 ? "persona ya hizo el test" : "personas ya hicieron el test";
+  $("counter").classList.toggle("hidden", !(n>0));
+}
+rpc("kfv_contador").then(setCount).catch(()=>{});
+
+$("start").onclick = ()=>{ registered = false; who = $("who").value.trim(); answers.fill(null); idx=0; show("quiz"); render(); };
 $("back").onclick = ()=>{ if(idx>0){ idx--; render(); } };
 $("next").onclick = ()=>{ if(answers[idx]===null) return; if(idx<QS.length-1){ idx++; render(); } else finish(); };
 $("again").onclick = ()=>{ loadHist(); show("home"); };
