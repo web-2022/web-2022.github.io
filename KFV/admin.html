@@ -103,6 +103,8 @@
       <div class="kpi"><div class="v" id="kHoy">0</div><div class="l">Hoy</div></div>
       <div class="kpi"><div class="v" id="kSem">0</div><div class="l">Últimos 7 días</div></div>
       <div class="kpi"><div class="v" id="kProm">–</div><div class="l">Nota promedio / 20</div></div>
+      <div class="kpi"><div class="v" id="kCtas">0</div><div class="l">Cuentas creadas</div></div>
+      <div class="kpi"><div class="v" id="kSeg">0</div><div class="l">Con seguimiento</div></div>
     </div>
 
     <div class="card">
@@ -168,6 +170,8 @@ function draw(d){
   $("kTotal").textContent = num(d.total);
   $("kHoy").textContent = num(d.hoy);
   $("kSem").textContent = num(d.semana);
+  $("kCtas").textContent = num(d.cuentas);
+  $("kSeg").textContent = num(d.con_seguimiento);
   $("kProm").textContent = d.promedio==null ? "–" : Number(d.promedio).toFixed(1);
 
   // Por día: rellenar los 30 días
