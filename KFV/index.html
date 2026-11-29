@@ -7,10 +7,19 @@
 <meta name="description" content="KFV: un test de 21 preguntas que te da una nota de 0 a 20 para decidir si iniciar una relación, con una ruta de trabajo de consejería pre-relación.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KFV">
+<meta property="og:title" content="KFV · ¿Están listos para una relación?">
+<meta property="og:description" content="Antes de empezar una relación, evalúa si están listos. Test gratuito de 21 preguntas con nota de 0 a 20.">
+<meta property="og:image" content="icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-<title>KFV · ¿Estás listo/a para esta relación?</title>
+<title>KFV · ¿Están listos para una relación?</title>
 <style>
 /*
   VOICE: cálido pero lúcido; romance sin cursilería.
@@ -210,6 +219,25 @@ body:not([data-view=home]) .topbar{padding-right:150px}
 .mus .eq i:nth-child(2){animation-delay:-.4s}.mus .eq i:nth-child(3){animation-delay:-.8s}
 body .mus.on,body:not([data-view=home]) .mus.on{background:linear-gradient(135deg,var(--coral),#e0487a 60%,var(--plum));color:#fff;border-color:transparent}
 .no-audio .mus{display:none}
+
+/* Instalar / compartir */
+.appbtns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:800 14px var(--fb);cursor:pointer;backdrop-filter:blur(8px)}
+.pill svg{width:18px;height:18px}
+.appbtns.dark .pill{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 40%,transparent);background:var(--card)}
+.sheet{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(10,0,6,.55);backdrop-filter:blur(4px)}
+.sheet-in{position:relative;width:min(520px,100%);max-height:88svh;overflow:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:24px 20px max(24px,env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.4);animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:600px){.sheet{align-items:center}.sheet-in{border-radius:24px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet-x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg2);color:var(--ink);font-size:26px;cursor:pointer}
+.sheet h2{font-size:24px;margin:0 50px 10px 0}
+.shopts{display:grid;gap:10px;margin-top:14px}
+.shopts a,.shopts button{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px var(--fb);text-decoration:none;cursor:pointer}
+.shopts i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;flex:none}
+.steps-ios{padding-left:22px}.steps-ios li{margin:10px 0}
+.linkbox{display:flex;gap:8px;margin-top:12px}
+.linkbox input{flex:1;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
 
 /* ── Pantallas de la app ── */
 .app{padding-top:18px;padding-bottom:60px}
@@ -481,6 +509,10 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
         <button class="btn" id="start">Empezar el test</button>
         <button class="linkw" id="toAcct" type="button">¿Ya tienes cuenta? Ingresa para ver tu evolución</button>
       </div>
+      <div class="appbtns">
+        <button class="pill hidden" id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Instalar app</button>
+        <button class="pill" id="shareApp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir app</button>
+      </div>
       <a class="scrollcue" href="#como">Cómo funciona</a>
     </div>
   </div>
@@ -563,9 +595,19 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
   </div>
   <div class="foot">
     <button class="btn" id="start2" type="button">Hacer el test ahora</button>
+    <div class="appbtns dark"><button class="pill" type="button" data-share-app>Compartir KFV con alguien</button><button class="pill hidden" type="button" data-install>Instalar app</button></div>
     KFV es una guía de reflexión. No predice el futuro ni reemplaza la consejería de pareja o psicológica.
   </div>
 </section>
+
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-in">
+    <button class="sheet-x" type="button" data-close aria-label="Cerrar">×</button>
+    <h2 id="sheetT"></h2>
+    <div id="sheetBody"></div>
+  </div>
+</div>
 
 <main class="wrap app">
   <!-- CUESTIONARIO -->
@@ -1309,7 +1351,7 @@ $("toAcct").onclick = ()=>{ acctTab = "ingresar"; renderAcct(); $("acctHome").sc
 renderAcct();
 
 loadHist();
-if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+if("serviceWorker" in navigator && window.isSecureContext){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 <script>
 {
@@ -1487,6 +1529,57 @@ else {
   });
   paint();
 }
+}
+</script>
+<script>
+{
+// ───── PWA: instalar y compartir ─────
+const $ = id => document.getElementById(id);
+const APP_URL = location.href.split("#")[0].split("?")[0].replace(/index\.html$/,"");
+const SHARE_TXT = "Antes de empezar una relación, evalúa si están listos. Haz el test KFV gratis (21 preguntas, nota de 0 a 20):";
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let deferred = null;
+const installEls = () => [$("installBtn"), ...document.querySelectorAll("[data-install]")];
+function showInstall(v){ installEls().forEach(b=>b && b.classList.toggle("hidden", !v)); }
+if(!standalone && isIOS) showInstall(true);
+addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferred = e; if(!standalone) showInstall(true); });
+addEventListener("appinstalled", ()=>{ deferred = null; showInstall(false); });
+
+function openSheet(title, html){ $("sheetT").textContent = title; $("sheetBody").innerHTML = html; $("sheet").classList.remove("hidden"); $("sheet").querySelector(".sheet-x").focus(); }
+function closeSheet(){ $("sheet").classList.add("hidden"); }
+$("sheet").addEventListener("click", e=>{ if(e.target.closest("[data-close]")) closeSheet(); });
+addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("sheet").classList.contains("hidden")) closeSheet(); });
+
+async function doInstall(){
+  if(deferred){ deferred.prompt(); const r = await deferred.userChoice.catch(()=>null); deferred = null; if(r && r.outcome==="accepted") showInstall(false); return; }
+  if(isIOS){
+    openSheet("Instala KFV en tu iPhone", `<p>Así tendrás KFV en tu pantalla de inicio, como cualquier app:</p>
+      <ol class="steps-ios"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>"Agregar a inicio"</b> y luego <b>"Agregar"</b>.</li></ol>`);
+    return;
+  }
+  openSheet("Instala KFV", `<p>Abre el menú de tu navegador (⋮) y elige <b>"Instalar app"</b> o <b>"Agregar a pantalla de inicio"</b>.</p>`);
+}
+async function doShare(){
+  if(navigator.share){
+    try{ await navigator.share({title:"KFV", text:SHARE_TXT, url:APP_URL}); return; }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  const t = encodeURIComponent(SHARE_TXT + " " + APP_URL), u = encodeURIComponent(APP_URL);
+  openSheet("Compartir KFV", `<p>Ayuda a alguien a empezar su relación con los ojos abiertos.</p>
+    <div class="shopts">
+      <a href="https://wa.me/?text=${t}" target="_blank" rel="noopener"><i style="background:#25D366">W</i>WhatsApp</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener"><i style="background:#1877F2">f</i>Facebook</a>
+      <a href="https://t.me/share/url?url=${u}&text=${encodeURIComponent(SHARE_TXT)}" target="_blank" rel="noopener"><i style="background:#229ED9">T</i>Telegram</a>
+      <a href="https://twitter.com/intent/tweet?text=${t}" target="_blank" rel="noopener"><i style="background:#111">X</i>X (Twitter)</a>
+    </div>
+    <div class="linkbox"><input id="shLink" readonly value="${APP_URL}" aria-label="Enlace de KFV"><button class="btn" style="width:auto;min-height:46px" type="button" id="shCopy">Copiar</button></div>`);
+  $("shCopy").onclick = async ()=>{ try{ await navigator.clipboard.writeText(APP_URL); $("shCopy").textContent = "¡Copiado!"; }catch(e){ $("shLink").select(); } };
+}
+document.addEventListener("click", e=>{
+  if(e.target.closest("#installBtn,[data-install]")) doInstall();
+  if(e.target.closest("#shareApp,[data-share-app]")) doShare();
+});
 }
 </script>
 </body>

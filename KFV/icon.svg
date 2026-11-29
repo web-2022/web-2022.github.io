@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#7a2e4a"/><text x="256" y="320" font-family="Arial,sans-serif" font-size="190" font-weight="800" fill="#fff" text-anchor="middle">KFV</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="20%" r="90%"><stop offset="0" stop-color="#5a1838"/><stop offset=".6" stop-color="#2a0d1d"/><stop offset="1" stop-color="#160810"/></radialGradient>
+ <radialGradient id="pa" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe0cf"/><stop offset=".2" stop-color="#ffb38a"/><stop offset=".55" stop-color="#ff7a6b"/><stop offset=".85" stop-color="#c23a55"/><stop offset="1" stop-color="#6a1631"/></radialGradient>
+ <radialGradient id="pb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f6e6ff"/><stop offset=".2" stop-color="#e9c6ff"/><stop offset=".55" stop-color="#b5539a"/><stop offset=".85" stop-color="#6e1f55"/><stop offset="1" stop-color="#2a0820"/></radialGradient>
+ <radialGradient id="gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff2e6"/><stop offset=".35" stop-color="#ffb3a0" stop-opacity=".8"/><stop offset="1" stop-color="#ff7a6b" stop-opacity="0"/></radialGradient>
+ <radialGradient id="sh" cx="75%" cy="78%" r="60%"><stop offset="0" stop-color="#08000a" stop-opacity=".7"/><stop offset="1" stop-color="#08000a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g fill="#fff" opacity=".8"><circle cx="70" cy="90" r="2.5"/><circle cx="440" cy="70" r="3"/><circle cx="400" cy="430" r="2"/><circle cx="110" cy="420" r="2.5"/><circle cx="250" cy="60" r="2"/><circle cx="470" cy="260" r="2"/></g>
+<g transform="translate(256 256) scale(0.92) translate(-256 -256)">
+ <clipPath id="ca"><circle cx="160" cy="262" r="88"/></clipPath>
+ <clipPath id="cb"><circle cx="352" cy="262" r="80"/></clipPath>
+ <clipPath id="front"><rect x="150" y="262" width="400" height="200"/></clipPath>
+ <circle cx="256" cy="262" r="64" fill="url(#gl)"/>
+ <circle cx="160" cy="262" r="88" fill="url(#pa)"/>
+ <g clip-path="url(#ca)" fill="none"><path d="M60 228 Q160 214 260 232" stroke="#ffe1c8" stroke-opacity=".35" stroke-width="10"/><path d="M60 284 Q160 272 260 292" stroke="#96203c" stroke-opacity=".35" stroke-width="12"/></g>
+ <circle cx="160" cy="262" r="88" fill="url(#sh)"/>
+ <g transform="rotate(-16 352 262)"><ellipse cx="352" cy="262" rx="128" ry="28" fill="none" stroke="#ffd6eb" stroke-opacity=".45" stroke-width="11"/></g>
+ <circle cx="352" cy="262" r="80" fill="url(#pb)"/>
+ <g clip-path="url(#cb)" fill="none"><path d="M260 240 Q352 226 450 246" stroke="#f5d7ff" stroke-opacity=".35" stroke-width="9"/></g>
+ <circle cx="352" cy="262" r="80" fill="url(#sh)"/>
+ <g transform="rotate(-16 352 262)"><g clip-path="url(#front)"><ellipse cx="352" cy="262" rx="128" ry="28" fill="none" stroke="#ffd6eb" stroke-width="11"/></g></g>
+</g>
+</svg>
