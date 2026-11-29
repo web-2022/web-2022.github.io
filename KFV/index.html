@@ -686,6 +686,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
 </main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a6b"/><stop offset="1" stop-color="#7a2e4a"/></linearGradient></defs></svg>
 
+<script src="preguntas.js"></script>
 <script src="lecciones.js"></script>
 <script src="lecciones-guia.js"></script>
 <script src="lecciones-extra.js"></script>
@@ -719,7 +720,7 @@ const AREAS = [
   {id:"conf", name:"Confianza y respeto",     tip:"Sin confianza y respeto no hay base. El control, los celos excesivos y las mentiras importantes son señales de alerta, no de amor.", plan:["Observa la coherencia: anota si lo que promete coincide con lo que hace.","Pon límites claros sobre tu celular, tus amistades y tu tiempo; si no los respeta, es una señal.","Si hubo mentiras o engaños importantes, evalúa con un consejero si hay base para reconstruir la confianza.","Si hay control, amenazas o violencia, prioriza tu seguridad: Línea 100 (gratuita, 24 horas)."]}
 ];
 
-const QS = [
+const QBASE = [
   {a:"yo", t:"Me siento bien estando solo/a; no busco pareja para llenar un vacío o escapar de la soledad."},
   {a:"yo", t:"Ya superé mi relación anterior: no pienso en volver ni comparo constantemente."},
   {a:"yo", t:"Tengo una estabilidad básica (trabajo o estudios, orden en mis finanzas) para sostener una relación."},
@@ -748,6 +749,17 @@ const QS = [
   {a:"conf", t:"¿Alguna vez te ha empujado, golpeado, amenazado o te ha dado miedo por tu seguridad?", yn:true}
 ];
 
+// Arma un test nuevo: una versión al azar de cada pregunta y orden mezclado dentro de cada área
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function buildQuiz(){
+  const B = window.KFV_BANCO || {};
+  const items = QBASE.map((q,i)=>{ const vs = B[i]; return vs && vs.length && !q.yn ? {...q, t: vs[Math.floor(Math.random()*vs.length)], base:i} : {...q, base:i}; });
+  const out = [];
+  AREAS.forEach(a=> out.push(...shuffle(items.filter(q=>q.a===a.id && !q.yn))));
+  items.filter(q=>q.yn).forEach(q=>out.push(q)); // la pregunta de seguridad siempre al final
+  return out;
+}
+let QS = buildQuiz();
 let answers = new Array(QS.length).fill(null);
 let idx = 0, who = "";
 const $ = id => document.getElementById(id);
@@ -892,7 +904,7 @@ $("start").onclick = ()=>{
     $("whoErr").textContent = "Escribe tu nombre para empezar el test.";
     $("who").classList.add("bad"); $("who").focus(); return;
   }
-  registered = false; who = $("who").value.trim(); answers.fill(null); idx=0; show("quiz"); render(); };
+  registered = false; who = $("who").value.trim(); QS = buildQuiz(); answers = new Array(QS.length).fill(null); idx=0; show("quiz"); render(); };
 $("back").onclick = ()=>{ if(idx>0){ idx--; render(); } };
 $("next").onclick = ()=>{ if(answers[idx]===null) return; if(idx<QS.length-1){ idx++; render(); } else finish(); };
 $("again").onclick = ()=>{ loadHist(); show("home"); };

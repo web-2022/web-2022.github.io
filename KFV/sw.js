@@ -1,5 +1,5 @@
-const C="kfv-v16";
-const CORE=["./","index.html","manifest.json","icon.svg","lecciones.js","lecciones-guia.js","lecciones-extra.js","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/apple-touch-icon.png"];
+const C="kfv-v17";
+const CORE=["./","index.html","manifest.json","icon.svg","preguntas.js","lecciones.js","lecciones-guia.js","lecciones-extra.js","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/apple-touch-icon.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
