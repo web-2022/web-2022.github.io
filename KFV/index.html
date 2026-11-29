@@ -240,6 +240,25 @@ body .mus.on,body:not([data-view=home]) .mus.on{background:linear-gradient(135de
 .linkbox{display:flex;gap:8px;margin-top:12px}
 .linkbox input{flex:1;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
 
+/* Espacio personal */
+.mine-wrap{padding-top:22px}
+.mine h2{font-size:clamp(28px,7vw,38px);margin-bottom:6px}
+.mlast{display:flex;gap:18px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
+.mscore{flex:none;width:112px;height:112px;border-radius:50%;display:grid;place-content:center;text-align:center;color:#fff;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 60%,color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 14px 30px -12px var(--c)}
+.mscore b{font:800 40px/1 var(--fd)}.mscore small{font-size:13px;opacity:.85}
+.msub{font-size:19px;margin:20px 0 6px}
+.mrow2{margin:10px 0}
+.mrow2 .lbl{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.mrow2 .lbl span{display:inline-flex;align-items:center;gap:8px}
+.mrow2 .lbl svg{width:18px;height:18px;color:var(--brand);flex:none}
+.mrow2 .lbl b{white-space:nowrap}.mrow2 em{font-style:normal;font-size:13px}
+.mrow2 .progress{height:10px}
+.mbtns{display:grid;gap:10px;margin-top:18px}
+@media(min-width:600px){.mbtns{grid-template-columns:1fr 1fr}}
+.herohi{font:700 18px/1.2 var(--fd);color:var(--gold);margin-bottom:8px}
+.herohi:empty{display:none}
+
 /* Privacidad */
 .privs{display:grid;gap:12px;margin-top:18px}
 @media(min-width:700px){.privs{grid-template-columns:1fr 1fr}}
@@ -515,6 +534,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
       <p class="tag"><b style="color:#fff">Dos mundos están por juntarse.</b> Antes de que choquen, conócelos bien: 21 preguntas honestas. Una nota de 0 a 20. Y una ruta para trabajar lo que haga falta antes de empezar.</p>
       <p class="counter hidden" id="counter"><b id="cnum">0</b> <span id="clbl">personas ya hicieron el test</span></p>
       <div class="glass" data-tilt>
+        <div class="herohi" id="heroHi"></div>
         <label for="who">Nombre</label>
         <input id="who" type="text" placeholder="Escribe tu nombre" maxlength="30" autocomplete="given-name" required aria-describedby="whoErr">
         <div class="werr" id="whoErr" role="alert"></div>
@@ -530,6 +550,8 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
       <a class="scrollcue" href="#como">Cómo funciona</a>
     </div>
   </div>
+
+  <div class="wrap mine-wrap hidden" id="mine"></div>
 
   <div class="band" id="como">
     <div class="wrap rv">
@@ -930,6 +952,7 @@ $("start").onclick = ()=>{
     $("who").classList.add("bad"); $("who").focus(); return;
   }
   registered = false; who = $("who").value.trim(); QS = buildQuiz();
+  try{ localStorage.setItem("kfv_lastname", who); }catch(e){}
   intentoId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ Math.random()*16 >> c/4).toString(16));
   rpc("kfv_iniciar", {p_id:intentoId, p_nombre:who, p_token:(sess()||{}).token||null}).catch(()=>{}); answers = new Array(QS.length).fill(null); idx=0; show("quiz"); render(); };
 $("back").onclick = ()=>{ if(idx>0){ idx--; render(); } };
@@ -1341,7 +1364,8 @@ async function renderAcct(){
     }
     el.innerHTML = `<div class="eyebrow">Tu cuenta · ${esc(s.email)}</div><h2>Tu evolución${s.nombre?", "+esc(s.nombre):""}</h2><p class="small">Cargando...</p>`;
   }
-  if(!s) return;
+  if(!s){ $("mine").classList.add("hidden"); $("acctHome").classList.remove("hidden"); document.body.classList.remove("logged"); $("heroHi").textContent = ""; return; }
+  prefillName(s.nombre);
   const r = await loadMine();
   const cur = sess();
   if(!cur){ return renderAcct(); }
@@ -1361,7 +1385,70 @@ async function renderAcct(){
     el.innerHTML = `<div class="eyebrow">Tu cuenta · ${esc(cur.email)}</div><h2>Tu evolución${cur.nombre?", "+esc(cur.nombre):""}</h2>${body}
       <div class="abtns"><button type="button" data-act="salir">Cerrar sesión</button><button type="button" data-act="borrar" class="dang">${delArm?"Toca otra vez para borrar todo":"Borrar mi cuenta"}</button></div>`;
   }
+  renderMine(cur, hs);
 }
+function prefillName(n){
+  let nm = n || ""; try{ nm = nm || localStorage.getItem("kfv_lastname") || ""; }catch(e){}
+  if(nm && !$("who").value.trim()) $("who").value = nm;
+}
+function renderMine(cur, hs){
+  const el = $("mine");
+  document.body.classList.add("logged");
+  $("acctHome").classList.add("hidden");
+  $("heroHi").textContent = `Hola de nuevo${cur.nombre ? ", " + cur.nombre : ""}`;
+  const nm = cur.nombre ? esc(cur.nombre) : "";
+  const btns = `<div class="abtns"><button type="button" data-act="salir">Cerrar sesión</button><button type="button" data-act="borrar" class="dang">${delArm?"Toca otra vez para borrar todo":"Borrar mi cuenta"}</button></div>`;
+  if(!hs.length){
+    el.innerHTML = `<div class="card mine"><div class="eyebrow">Tu espacio · ${esc(cur.email)}</div><h2>Hola${nm?", "+nm:""}</h2>
+      <p>Todavía no tienes resultados guardados. Haz tu primer test y aquí verás tu resultado, tu evolución y tu plan de trabajo.</p>
+      <button class="btn" type="button" data-go="test">Hacer mi primer test</button>${btns}</div>`;
+    el.classList.remove("hidden"); return;
+  }
+  const last = hs[hs.length-1], prev = hs[hs.length-2], first = hs[0];
+  const v = VER_TXT[last.veredicto] || [last.veredicto, "var(--muted)"];
+  const dl = prev ? Number(last.nota) - Number(prev.nota) : null;
+  const fecha = new Date(last.creado).toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"});
+  const areas = AREAS.map(a=>({...a, s: last[a.id]!=null ? Number(last[a.id]) : null}));
+  let rec = getRec().map(id=>areas.find(a=>a.id===id)).filter(Boolean);
+  if(!rec.length) rec = areas.filter(a=>a.s!=null && a.s<3).sort((x,y)=>x.s-y.s).slice(0,2);
+  const barras = areas.map(a=>{
+    if(a.s==null) return "";
+    const pc = a.s/4*100, c = pc>=75?"var(--green)":pc>=50?"var(--amber)":"var(--red)";
+    const d0 = first[a.id]!=null && hs.length>1 ? a.s - Number(first[a.id]) : null;
+    return `<div class="mrow2"><div class="lbl"><span>${ICON[a.id]||""}${a.name}</span><b>${a.s.toFixed(1)} / 4${d0!==null&&Math.abs(d0)>=.05?` <em style="color:${d0>0?"var(--green)":"var(--red)"}">${d0>0?"+":""}${d0.toFixed(1)}</em>`:""}</b></div>
+      <div class="progress"><div style="width:${pc}%;background:${c}"></div></div></div>`;
+  }).join("");
+  const planes = rec.filter(a=>a.s!=null).map((a,i)=>planCard(a,i)).join("");
+  el.innerHTML = `
+    <div class="card mine">
+      <div class="eyebrow">Tu espacio · ${esc(cur.email)}</div>
+      <h2>Hola${nm?", "+nm:""}</h2>
+      <div class="mlast">
+        <div class="mscore" style="--c:${v[1]}"><b>${esc(Number(last.nota).toFixed(1).replace(".0",""))}</b><small>/20</small></div>
+        <div><div class="small">Tu último resultado · ${esc(fecha)}</div>
+          <span class="verdict" style="background:${v[1]};font-size:15px;padding:6px 14px;margin:6px 0">${v[0]}</span>
+          ${dl!==null?`<div class="delta" style="background:color-mix(in srgb,${dl>=0?"var(--green)":"var(--red)"} 14%,transparent);color:${dl>=0?"var(--green)":"var(--red)"}">${dl>=0?"▲ +":"▼ "}${dl.toFixed(1).replace(".0","")} desde tu test anterior</div>`:""}
+        </div>
+      </div>
+      <h3 class="msub">Tu nota por área</h3>
+      ${barras}
+      ${hs.length>1?`<h3 class="msub">Tu evolución</h3><div class="evo">${evoChart(hs.slice(-12))}</div>`:`<p class="small">Cuando repitas el test, aquí verás tu evolución.</p>`}
+      <div class="mbtns"><button class="btn" type="button" data-go="ruta">Continuar mi ruta de trabajo</button><button class="btn sec" type="button" data-go="test">Repetir el test</button></div>
+    </div>
+    ${avanceHTML(rec.length ? rec : AREAS)}
+    <div class="card"><h2 style="font-size:24px">Tu plan de trabajo</h2>
+      <p class="small">Los temas que tu último resultado recomienda trabajar, en orden de prioridad. Toca un subtema para continuar.</p>
+      ${planes || `<p>¡Muy bien! Tu último resultado no tiene áreas débiles. Puedes repasar cualquier tema en tu ruta de trabajo.</p>`}
+    </div>
+    <div class="card">${btns}</div>`;
+  el.classList.remove("hidden");
+}
+document.addEventListener("click", e=>{
+  const g = e.target.closest("[data-go]"); if(!g) return;
+  if(g.dataset.go==="ruta"){ biblioReturn = "home"; renderBiblio(); show("biblio"); }
+  if(g.dataset.go==="test"){ window.scrollTo({top:0, behavior:"smooth"}); setTimeout(()=>$("start").click(), 250); }
+});
+
 document.addEventListener("click", async e=>{
   const t = e.target.closest("[data-tab]");
   if(t){ acctTab = t.dataset.tab; renderAcct(); return; }
@@ -1444,6 +1531,7 @@ async function progPull(){
     const v = document.body.dataset.view;
     if(v==="biblio") renderBiblio();
     if(v==="result") refreshResultChecks();
+    if(v==="home" && histCache) renderMine(s, histCache.historial || []);
     if(v==="leccion" && curLesson) openLesson(curLesson.id);
   }catch(e){ if(e.code==="28000") setSess(null); }
 }
@@ -1452,6 +1540,7 @@ document.addEventListener("visibilitychange", ()=>{ if(document.hidden && syncTi
 $("toAcct").onclick = ()=>{ acctTab = "ingresar"; renderAcct(); $("acctHome").scrollIntoView({behavior:"smooth", block:"start"}); };
 renderAcct();
 progPull();
+prefillName("");
 
 loadHist();
 if("serviceWorker" in navigator && window.isSecureContext){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
