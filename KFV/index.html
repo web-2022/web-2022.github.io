@@ -239,6 +239,17 @@ body .mus.on,body:not([data-view=home]) .mus.on{background:linear-gradient(135de
 .linkbox{display:flex;gap:8px;margin-top:12px}
 .linkbox input{flex:1;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
 
+/* Privacidad */
+.privs{display:grid;gap:12px;margin-top:18px}
+@media(min-width:700px){.privs{grid-template-columns:1fr 1fr}}
+.priv{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.pico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.pico svg{width:22px;height:22px}
+.priv h3{font-size:18px;margin:0 0 2px}
+.priv p{margin:0;font-size:15px;color:var(--muted)}
+.privlink{display:inline-flex;align-items:center;gap:6px;margin-top:6px;color:rgba(255,236,240,.85);font-size:14px;font-weight:700;text-decoration:none;min-height:40px}
+.privlink svg{width:16px;height:16px}
+
 /* ── Pantallas de la app ── */
 .app{padding-top:18px;padding-bottom:60px}
 body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-mix(in srgb,var(--rose) 22%,transparent),transparent 70%),radial-gradient(70% 40% at 0% 100%,color-mix(in srgb,var(--coral) 12%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
@@ -508,6 +519,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
         <div class="werr" id="whoErr" role="alert"></div>
         <button class="btn" id="start">Empezar el test</button>
         <button class="linkw" id="toAcct" type="button">¿Ya tienes cuenta? Ingresa para ver tu evolución</button>
+        <a class="privlink" href="#privacidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Tus respuestas son privadas</a>
       </div>
       <div class="appbtns">
         <button class="pill hidden" id="installBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Instalar app</button>
@@ -566,7 +578,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
           <div class="zone" style="--c:var(--green)"><b>15.1 – 20</b><span>Se recomienda iniciar la relación.</span></div>
         </div>
       </div>
-      <p class="small" style="margin-top:18px">Responde con honestidad: tus respuestas no se envían a nadie. Solo se cuenta, de forma anónima, la nota final (sin nombres) para saber cuántas personas usan KFV.</p>
+      <p class="small" style="margin-top:18px">Responde con honestidad: tus respuestas no se envían a nadie. Solo se guarda el resultado general (nota y puntaje por área), de forma anónima y sin nombres.</p>
     </div>
   </div>
 
@@ -586,6 +598,14 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
     </div>
   </div>
 
+  <div class="band alt" id="privacidad">
+    <div class="wrap rv">
+      <div class="eyebrow">Tu privacidad</div>
+      <h2>Lo que respondes es tuyo</h2>
+      <p>Hablar de tu vida amorosa es algo íntimo. Por eso KFV está diseñado para que puedas responder con total honestidad.</p>
+      <div class="privs"><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div><h3>Tus respuestas no se guardan</h3><p>De cada test solo guardamos el resultado general (la nota y el puntaje por área), de forma anónima y sin nombres, para mejorar KFV.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div><h3>Lo que escribes se queda en tu teléfono</h3><p>Tus reflexiones y las notas de tus ejercicios nunca salen de tu dispositivo. Nadie más puede leerlas.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></div><div><h3>Tu nombre puede ser un apodo</h3><p>No pedimos datos de la otra persona, ni tu apellido, teléfono o dirección.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div><h3>La cuenta es opcional</h3><p>Si la creas, guardamos tu correo, tus notas y tu avance en la ruta para que los veas desde cualquier dispositivo. Tu clave va cifrada.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div><div><h3>Sin publicidad ni venta de datos</h3><p>No vendemos ni compartimos tus datos, y no te enviamos correos. En nuestro panel solo vemos estadísticas generales y anónimas.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><div><h3>Tú decides</h3><p>Puedes cerrar sesión o borrar tu cuenta con todo su historial cuando quieras, desde la propia app.</p></div></div></div>
+    </div>
+  </div>
   <div class="wrap">
     <div class="card acct" id="acctHome"></div>
     <div class="card hidden" id="histCard">
@@ -851,7 +871,8 @@ function finish(){
     $("rTipsTitle").textContent = score > 15 ? "Para seguir fortaleciendo" : "Qué trabajar primero";
     $("rTips").innerHTML = `<p>Toca cada subtema para ver su contenido y ejercicios:</p>` + rec.map((a,i)=>planCard(a,i)).join("") + COUNSEL;
   }
-  try{ localStorage.setItem("kfv_rec", JSON.stringify(rec.map(a=>a.id))); }catch(e){}
+  try{ localStorage.setItem("kfv_rec", JSON.stringify(rec.map(a=>a.id))); localStorage.setItem("kfv_rec_t", String(Date.now())); }catch(e){}
+  progChanged();
   if(!registered){
     registered = true;
     const v = score>15?"recomendado":score>=10?"precaucion":"no_recomendado";
@@ -917,7 +938,7 @@ $("share").onclick = async ()=>{
 const L = window.KFV_LECCIONES || [];
 let curLesson = null;
 function getDone(){ try{ return JSON.parse(localStorage.getItem("kfv_done")||"[]"); }catch(e){ return []; } }
-function setDone(d){ try{ localStorage.setItem("kfv_done", JSON.stringify(d)); }catch(e){} }
+function setDone(d){ try{ localStorage.setItem("kfv_done", JSON.stringify(d)); }catch(e){} progChanged(); }
 function getRec(){ try{ return JSON.parse(localStorage.getItem("kfv_rec")||"[]"); }catch(e){ return []; } }
 // ───── Medición del avance ─────
 function lessonParts(id){
@@ -985,7 +1006,7 @@ function renderBiblio(){
 }
 const G = window.KFV_GUIA || {};
 function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } }
-function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} if(/^kfv_(meta|paso|eval)_/.test(k)) progChanged(); }
 const QUIEN = {
   t:{t:"En ti", s:"para que lo trabajes", c:"sg-t"},
   o:{t:"En la otra persona", s:"para que lo observes", c:"sg-o"},
@@ -1298,7 +1319,7 @@ function formHTML(ctx){
     <div class="aerr"></div>
     <button class="btn" type="submit">${crear?"Crear mi cuenta":"Ingresar"}</button>
   </form>
-  <p class="small">Solo guardamos tu correo, tu nombre y tus notas. Tu clave se guarda cifrada. No enviamos correos.</p>`;
+  <p class="small">Con tu cuenta guardamos tu correo, tu nombre, tus notas del test y tu avance en la ruta (metas, pasos y subtemas), para que los veas desde cualquier dispositivo. Lo que escribes en reflexiones y ejercicios se queda solo en tu teléfono. Tu clave se guarda cifrada y no enviamos correos.</p>`;
 }
 async function renderAcct(){
   const s = sess();
@@ -1356,11 +1377,74 @@ document.addEventListener("submit", async e=>{
       ? await rpcE("kfv_crear_cuenta",{p_email:fd.get("email"),p_clave:fd.get("clave"),p_nombre:fd.get("nombre")})
       : await rpcE("kfv_ingresar",{p_email:fd.get("email"),p_clave:fd.get("clave")});
     setSess(r);
+    await progPull();
     if(window._full && f.dataset.acct==="result") await autoSave(); else renderAcct();
   }catch(ex){ err.textContent = ex.message; btn.disabled = false; btn.textContent = old; }
 });
+// ───── Sincronizar avance con la cuenta (solo metas, pasos, evaluaciones, subtemas y ruta; nunca textos) ─────
+let syncTimer = 0, syncing = false;
+function progSnapshot(){
+  const o = {v:1, done:[], rec:[], rec_t:0, meta:{}, paso:{}, eval:{}};
+  try{
+    o.done = JSON.parse(localStorage.getItem("kfv_done")||"[]");
+    o.rec = JSON.parse(localStorage.getItem("kfv_rec")||"[]");
+    o.rec_t = Number(localStorage.getItem("kfv_rec_t")||0);
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i); let m;
+      if((m = k.match(/^kfv_meta_(.+)$/))) o.meta[m[1]] = JSON.parse(localStorage.getItem(k));
+      else if((m = k.match(/^kfv_paso_(.+)$/))) o.paso[m[1]] = JSON.parse(localStorage.getItem(k));
+      else if((m = k.match(/^kfv_eval_(.+)$/))) o.eval[m[1]] = JSON.parse(localStorage.getItem(k));
+    }
+  }catch(e){}
+  return o;
+}
+function progMerge(a, b){ // une lo de este teléfono (a) con lo de la nube (b)
+  const u = (x,y)=>[...new Set([...(x||[]), ...(y||[])])];
+  const out = {v:1, done:u(a.done,b.done), meta:{}, paso:{}, eval:{...(b.eval||{}), ...(a.eval||{})}};
+  const at = Number(a.rec_t)||0, bt = Number(b.rec_t)||0;
+  const newer = at >= bt ? a : b, older = at >= bt ? b : a;
+  out.rec = (newer.rec && newer.rec.length) ? newer.rec : (older.rec || []);
+  out.rec_t = Math.max(at, bt);
+  for(const k of new Set([...Object.keys(a.meta||{}), ...Object.keys(b.meta||{})])) out.meta[k] = u((a.meta||{})[k], (b.meta||{})[k]);
+  for(const k of new Set([...Object.keys(a.paso||{}), ...Object.keys(b.paso||{})])) out.paso[k] = u((a.paso||{})[k], (b.paso||{})[k]);
+  return out;
+}
+function progApply(o){
+  try{
+    localStorage.setItem("kfv_done", JSON.stringify(o.done||[]));
+    if(o.rec && o.rec.length){ localStorage.setItem("kfv_rec", JSON.stringify(o.rec)); localStorage.setItem("kfv_rec_t", String(o.rec_t||Date.now())); }
+    for(const [k,v] of Object.entries(o.meta||{})) localStorage.setItem("kfv_meta_"+k, JSON.stringify(v));
+    for(const [k,v] of Object.entries(o.paso||{})) localStorage.setItem("kfv_paso_"+k, JSON.stringify(v));
+    for(const [k,v] of Object.entries(o.eval||{})) localStorage.setItem("kfv_eval_"+k, JSON.stringify(v));
+  }catch(e){}
+}
+async function progPush(){
+  const s = sess(); if(!s) return;
+  if(syncing){ progChanged(); return; }
+  syncing = true;
+  try{ await rpcE("kfv_guardar_progreso", {p_token:s.token, p_datos:progSnapshot()}); }
+  catch(e){ if(e.code==="28000") setSess(null); }
+  syncing = false;
+}
+function progChanged(){ if(typeof sess!=="function" || !sess()) return; clearTimeout(syncTimer); syncTimer = setTimeout(()=>{ syncTimer = 0; progPush(); }, 1500); }
+async function progPull(){
+  const s = sess(); if(!s) return;
+  try{
+    const remote = await rpcE("kfv_mi_progreso", {p_token:s.token}) || {};
+    const merged = progMerge(progSnapshot(), remote);
+    progApply(merged);
+    await rpcE("kfv_guardar_progreso", {p_token:s.token, p_datos:merged});
+    const v = document.body.dataset.view;
+    if(v==="biblio") renderBiblio();
+    if(v==="result") refreshResultChecks();
+    if(v==="leccion" && curLesson) openLesson(curLesson.id);
+  }catch(e){ if(e.code==="28000") setSess(null); }
+}
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && syncTimer){ clearTimeout(syncTimer); syncTimer = 0; progPush(); } });
+
 $("toAcct").onclick = ()=>{ acctTab = "ingresar"; renderAcct(); $("acctHome").scrollIntoView({behavior:"smooth", block:"start"}); };
 renderAcct();
+progPull();
 
 loadHist();
 if("serviceWorker" in navigator && window.isSecureContext){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
