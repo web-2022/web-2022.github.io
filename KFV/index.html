@@ -156,6 +156,7 @@ body[data-view=home] .topbar{display:none}
 .glass input.bad{border-color:#ffb3a6;box-shadow:0 0 0 3px rgba(255,122,107,.35)}
 .werr{color:#ffc2b6;font-size:14px;font-weight:700;margin:-6px 0 10px;min-height:0}
 .werr:empty{display:none}
+.whonote{font-size:12px;color:rgba(255,236,240,.7);margin:-6px 0 12px}
 .glass input::placeholder{color:rgba(255,236,240,.55)}
 .glass .btn.sec{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);margin-top:10px}
 .scrollcue{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin-top:22px;color:rgba(255,236,240,.7);font-size:13px;text-decoration:none}
@@ -517,6 +518,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
         <label for="who">Nombre</label>
         <input id="who" type="text" placeholder="Escribe tu nombre" maxlength="30" autocomplete="given-name" required aria-describedby="whoErr">
         <div class="werr" id="whoErr" role="alert"></div>
+        <p class="whonote">Tu nombre se registra junto a tu resultado general. Puedes usar un apodo.</p>
         <button class="btn" id="start">Empezar el test</button>
         <button class="linkw" id="toAcct" type="button">¿Ya tienes cuenta? Ingresa para ver tu evolución</button>
         <a class="privlink" href="#privacidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Tus respuestas son privadas</a>
@@ -578,7 +580,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
           <div class="zone" style="--c:var(--green)"><b>15.1 – 20</b><span>Se recomienda iniciar la relación.</span></div>
         </div>
       </div>
-      <p class="small" style="margin-top:18px">Responde con honestidad: tus respuestas no se envían a nadie. Solo se guarda el resultado general (nota y puntaje por área), de forma anónima y sin nombres.</p>
+      <p class="small" style="margin-top:18px">Responde con honestidad: tus respuestas no se envían a nadie. Se registra tu nombre y tu resultado general (nota y puntaje por área), no tus respuestas.</p>
     </div>
   </div>
 
@@ -603,7 +605,7 @@ body:not([data-view=home]){background:radial-gradient(90% 50% at 100% 0%,color-m
       <div class="eyebrow">Tu privacidad</div>
       <h2>Lo que respondes es tuyo</h2>
       <p>Hablar de tu vida amorosa es algo íntimo. Por eso KFV está diseñado para que puedas responder con total honestidad.</p>
-      <div class="privs"><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div><h3>Tus respuestas no se guardan</h3><p>De cada test solo guardamos el resultado general (la nota y el puntaje por área), de forma anónima y sin nombres, para mejorar KFV.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div><h3>Lo que escribes se queda en tu teléfono</h3><p>Tus reflexiones y las notas de tus ejercicios nunca salen de tu dispositivo. Nadie más puede leerlas.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></div><div><h3>Tu nombre puede ser un apodo</h3><p>No pedimos datos de la otra persona, ni tu apellido, teléfono o dirección.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div><h3>La cuenta es opcional</h3><p>Si la creas, guardamos tu correo, tus notas y tu avance en la ruta para que los veas desde cualquier dispositivo. Tu clave va cifrada.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div><div><h3>Sin publicidad ni venta de datos</h3><p>No vendemos ni compartimos tus datos, y no te enviamos correos. En nuestro panel solo vemos estadísticas generales y anónimas.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><div><h3>Tú decides</h3><p>Puedes cerrar sesión o borrar tu cuenta con todo su historial cuando quieras, desde la propia app.</p></div></div></div>
+      <div class="privs"><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div><h3>Tus respuestas no se guardan</h3><p>Tus respuestas a cada pregunta no se guardan. Solo registramos el nombre que escribes y tu resultado general (nota y puntaje por área), de forma confidencial.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div><h3>Lo que escribes se queda en tu teléfono</h3><p>Tus reflexiones y las notas de tus ejercicios nunca salen de tu dispositivo. Nadie más puede leerlas.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></div><div><h3>Tu nombre puede ser un apodo</h3><p>El nombre que escribes queda registrado junto a tu resultado, así que puedes usar un apodo si prefieres. No pedimos datos de la otra persona, ni tu apellido, teléfono o dirección.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><div><h3>La cuenta es opcional</h3><p>Si la creas, guardamos tu correo, tus notas y tu avance en la ruta para que los veas desde cualquier dispositivo. Tu clave va cifrada.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg></div><div><h3>Sin publicidad ni venta de datos</h3><p>No vendemos ni compartimos tus datos, y no te enviamos correos. Solo el administrador de KFV puede ver los nombres y resultados generales.</p></div></div><div class="priv"><div class="pico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div><div><h3>Tú decides</h3><p>Puedes cerrar sesión o borrar tu cuenta con todo su historial cuando quieras, desde la propia app.</p></div></div></div>
     </div>
   </div>
   <div class="wrap">
@@ -780,6 +782,7 @@ function buildQuiz(){
   return out;
 }
 let QS = buildQuiz();
+let intentoId = null;
 let answers = new Array(QS.length).fill(null);
 let idx = 0, who = "";
 const $ = id => document.getElementById(id);
@@ -878,7 +881,8 @@ function finish(){
     const v = score>15?"recomendado":score>=10?"precaucion":"no_recomendado";
     rpc("kfv_registrar",{p_nota:score,p_veredicto:v,p_yo:per.yo,p_conoc:per.conoc,p_com:per.com,p_val:per.val,p_conf:per.conf,p_alertas:alerts.length,p_violencia:violence})
       .then(n=>{ if(typeof n==="number") setCount(n); }).catch(()=>{});
-    window._full = {score, v, per:{...per}, saved:false};
+    if(intentoId) rpc("kfv_completar", {p_id:intentoId, p_nota:score, p_veredicto:v, p_token:(sess()||{}).token||null}).catch(()=>{});
+    window._full = {score, v, per:{...per}, saved:false, intento:intentoId};
     autoSave();
   }
 
@@ -925,7 +929,9 @@ $("start").onclick = ()=>{
     $("whoErr").textContent = "Escribe tu nombre para empezar el test.";
     $("who").classList.add("bad"); $("who").focus(); return;
   }
-  registered = false; who = $("who").value.trim(); QS = buildQuiz(); answers = new Array(QS.length).fill(null); idx=0; show("quiz"); render(); };
+  registered = false; who = $("who").value.trim(); QS = buildQuiz();
+  intentoId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ Math.random()*16 >> c/4).toString(16));
+  rpc("kfv_iniciar", {p_id:intentoId, p_nombre:who, p_token:(sess()||{}).token||null}).catch(()=>{}); answers = new Array(QS.length).fill(null); idx=0; show("quiz"); render(); };
 $("back").onclick = ()=>{ if(idx>0){ idx--; render(); } };
 $("next").onclick = ()=>{ if(answers[idx]===null) return; if(idx<QS.length-1){ idx++; render(); } else finish(); };
 $("again").onclick = ()=>{ loadHist(); show("home"); };
@@ -1282,6 +1288,7 @@ async function autoSave(){
   try{
     await rpcE("kfv_guardar_resultado",{p_token:s.token,p_nota:f.score,p_veredicto:f.v,p_yo:f.per.yo,p_conoc:f.per.conoc,p_com:f.per.com,p_val:f.per.val,p_conf:f.per.conf});
     f.saved = true;
+    if(f.intento) rpcE("kfv_vincular_intento", {p_id:f.intento, p_token:s.token}).catch(()=>{});
   }catch(e){ if(e.code==="28000") setSess(null); }
   renderAcct();
 }
